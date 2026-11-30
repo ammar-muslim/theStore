@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" rx="24" fill="url(#bgGrad)"/>
+  <circle cx="490" cy="90" r="110" fill="#f37021" opacity="0.08"/>
+  <circle cx="100" cy="370" r="95" fill="#f37021" opacity="0.07"/>
+  
+      <rect x="75" y="75" width="450" height="250" rx="10" fill="#09090b" stroke="#3f3f46" stroke-width="5"/>
+      <rect x="89" y="89" width="422" height="222" rx="4" fill="url(#screenGrad)"/>
+      <circle cx="240" cy="185" r="70" fill="#f37021" opacity="0.35"/>
+      <circle cx="360" cy="215" r="55" fill="#38bdf8" opacity="0.35"/>
+      <text x="300" y="208" text-anchor="middle" fill="#fff" font-size="34" font-weight="800" font-family="Arial">4K UHD</text>
+      <rect x="282" y="325" width="36" height="32" fill="#27272a"/>
+      <rect x="210" y="355" width="180" height="12" rx="6" fill="#3f3f46"/>
+    
+  <text x="300" y="405" text-anchor="middle" fill="#18181b" font-size="18" font-weight="bold" font-family="Arial, sans-serif">TV & AUDIO</text>
+  <text x="300" y="428" text-anchor="middle" fill="#64748b" font-size="13" font-family="Arial, sans-serif">4K QLED • Soundbars</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0f9ff"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" rx="24" fill="url(#bgGrad)"/>
+  <circle cx="490" cy="90" r="110" fill="#0284c7" opacity="0.08"/>
+  <circle cx="100" cy="370" r="95" fill="#0284c7" opacity="0.07"/>
+  
+      <rect x="75" y="135" width="450" height="125" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+      <rect x="95" y="212" width="410" height="22" rx="8" fill="#e2e8f0"/>
+      <rect x="420" y="160" width="75" height="28" rx="6" fill="#0f172a"/>
+      <text x="457" y="180" text-anchor="middle" fill="#38bdf8" font-size="16" font-weight="bold" font-family="Arial">18°C</text>
+      <path d="M180 265 Q170 295 190 320 M280 265 Q270 295 290 320 M380 265 Q370 295 390 320" stroke="#38bdf8" stroke-width="5" fill="none" stroke-linecap="round"/>
+    
+  <text x="300" y="405" text-anchor="middle" fill="#18181b" font-size="18" font-weight="bold" font-family="Arial, sans-serif">INVERTER AC 1.5HP</text>
+  <text x="300" y="428" text-anchor="middle" fill="#64748b" font-size="13" font-family="Arial, sans-serif">A+++ Energy Saving • Plasma</text>
+</svg>

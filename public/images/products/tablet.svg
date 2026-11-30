@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" rx="24" fill="url(#bgGrad)"/>
+  <circle cx="490" cy="90" r="110" fill="#2563eb" opacity="0.08"/>
+  <circle cx="100" cy="370" r="95" fill="#2563eb" opacity="0.07"/>
+  
+      <rect x="135" y="65" width="330" height="270" rx="22" fill="#18181b" stroke="#52525b" stroke-width="4"/>
+      <rect x="151" y="81" width="298" height="238" rx="12" fill="url(#screenGrad)"/>
+      <circle cx="300" cy="198" r="52" fill="#2563eb" opacity="0.3"/>
+      <rect x="220" y="172" width="160" height="52" rx="12" fill="#2563eb"/>
+      <text x="300" y="205" text-anchor="middle" fill="#fff" font-size="22" font-weight="bold" font-family="Arial">PRO</text>
+    
+  <text x="300" y="405" text-anchor="middle" fill="#18181b" font-size="18" font-weight="bold" font-family="Arial, sans-serif">PRO TABLET 11"</text>
+  <text x="300" y="428" text-anchor="middle" fill="#64748b" font-size="13" font-family="Arial, sans-serif">Liquid Retina • Stylus Support</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c4a6e"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="420" fill="url(#g)"/>
+  <circle cx="220" cy="210" r="240" fill="#f37021" opacity="0.16"/>
+  <circle cx="960" cy="110" r="180" fill="#f37021" opacity="0.12"/>
+  <rect x="80" y="75" width="320" height="270" rx="24" fill="#ffffff" opacity="0.06" stroke="#f37021" stroke-width="2" stroke-opacity="0.4"/>
+  <circle cx="240" cy="210" r="78" fill="#f37021" opacity="0.85"/>
+  <text x="240" y="220" text-anchor="middle" fill="#fff" font-size="34" font-weight="900" font-family="Arial">SMART</text>
+</svg>
