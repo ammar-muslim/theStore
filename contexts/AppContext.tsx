@@ -109,12 +109,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (hydrated.current) return;
     hydrated.current = true;
     try {
-      const raw = localStorage.getItem("2tech_cart");
+      const raw = localStorage.getItem("madar_cart");
       if (raw) {
         const items = JSON.parse(raw) as CartItem[];
         if (Array.isArray(items)) dispatchCart({ type: "HYDRATE", items });
       }
-      const wl = localStorage.getItem("2tech_wishlist");
+      const wl = localStorage.getItem("madar_wishlist");
       if (wl) {
         const ids = JSON.parse(wl) as number[];
         if (Array.isArray(ids)) dispatchWishlist({ type: "HYDRATE", ids });
@@ -126,7 +126,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated.current) return;
     try {
-      localStorage.setItem("2tech_cart", JSON.stringify(cart));
+      localStorage.setItem("madar_cart", JSON.stringify(cart));
     } catch {}
   }, [cart]);
 
@@ -134,7 +134,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated.current) return;
     try {
-      localStorage.setItem("2tech_wishlist", JSON.stringify(wishlist));
+      localStorage.setItem("madar_wishlist", JSON.stringify(wishlist));
     } catch {}
   }, [wishlist]);
 

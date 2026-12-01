@@ -3,14 +3,19 @@ import { cookies } from "next/headers";
 import { getDb } from "./db";
 import type { User, UserRole } from "./types";
 
-const SESSION_COOKIE = "2tech_session";
+const SESSION_COOKIE = "madar_session";
 const SESSION_TTL_DAYS = 7;
+const DEV_AUTH_SECRET = crypto.randomBytes(32).toString("hex");
 
 function getSecret(): string {
-  return (
-    process.env.AUTH_SECRET ||
-    "2tech-egypt-local-fallback-secret-do-not-use-in-prod"
-  );
+  const configuredSecret = process.env.AUTH_SECRET;
+  if (configuredSecret) return configuredSecret;
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET must be configured in production");
+  }
+
+  return DEV_AUTH_SECRET;
 }
 
 function signToken(sessionId: string): string {

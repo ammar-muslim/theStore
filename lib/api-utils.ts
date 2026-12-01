@@ -15,21 +15,3 @@ export function handleApiError(err: unknown) {
   );
 }
 
-export function calculateCouponDiscount(code: string | null | undefined, subtotal: number): {
-  valid: boolean;
-  discount: number;
-  normalizedCode: string | null;
-} {
-  if (!code || !code.trim()) {
-    return { valid: false, discount: 0, normalizedCode: null };
-  }
-  const normalized = code.trim().toUpperCase();
-  if (normalized === "2TECH10") {
-    const discount = Math.min(Math.round(subtotal * 0.1), 2500);
-    return { valid: true, discount, normalizedCode: normalized };
-  }
-  if (normalized === "WELCOME500" && subtotal >= 10000) {
-    return { valid: true, discount: 500, normalizedCode: normalized };
-  }
-  return { valid: false, discount: 0, normalizedCode: null };
-}

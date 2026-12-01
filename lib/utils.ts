@@ -56,7 +56,7 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, { label: string; color
 };
 
 export const SHIPPING_METHOD_LABELS: Record<ShippingMethod, string> = {
-  HOME_DELIVERY: "توصيل للمنزل (2-5 أيام عمل)",
+  HOME_DELIVERY: "توصيل إلى العنوان",
   STORE_PICKUP: "استلام مجاني من أقرب فرع",
 };
 

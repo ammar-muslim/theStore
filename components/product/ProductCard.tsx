@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import { Heart, ShoppingCart, Star } from "lucide-react";
 import { formatEGP, getDiscountPercent } from "@/lib/utils";
 import type { Product } from "@/lib/types";
 import { useApp } from "@/contexts/AppContext";
@@ -59,7 +60,7 @@ export default function ProductCard({ product, compact }: Props) {
           </span>
         )}
         {product.is_deal && !discount && (
-          <span className="bg-[#f37021] text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow">
+          <span className="bg-[#137c72] text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow">
             عرض
           </span>
         )}
@@ -76,9 +77,7 @@ export default function ProductCard({ product, compact }: Props) {
         className="absolute top-3 left-3 z-10 w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow hover:scale-110 transition-transform"
         aria-label={inWishlist ? "إزالة من المفضلة" : "إضافة للمفضلة"}
       >
-        <span className={`text-lg ${inWishlist ? "text-red-500" : "text-slate-400"}`}>
-          {inWishlist ? "♥" : "♡"}
-        </span>
+        <Heart size={17} strokeWidth={1.8} className={inWishlist ? "fill-red-500 text-red-500" : "text-slate-400"} aria-hidden="true" />
       </button>
 
       {/* Image */}
@@ -95,7 +94,7 @@ export default function ProductCard({ product, compact }: Props) {
 
       {/* Info */}
       <div className="flex flex-col flex-1 p-4 gap-2">
-        <div className="text-[11px] text-[#f37021] font-semibold uppercase tracking-wider">
+        <div className="text-[11px] text-[#137c72] font-semibold uppercase tracking-wider">
           {product.brand}
         </div>
         <h3 className={`text-sm font-semibold text-slate-800 leading-snug ${compact ? "line-clamp-2" : "line-clamp-3"}`}>
@@ -103,13 +102,14 @@ export default function ProductCard({ product, compact }: Props) {
         </h3>
 
         {/* Stars */}
-        <div className="flex items-center gap-1.5 text-xs text-slate-500">
-          <span className="stars">
-            {"★".repeat(Math.round(product.rating))}
-            {"☆".repeat(5 - Math.round(product.rating))}
+        {product.review_count > 0 ? <div className="flex items-center gap-1.5 text-xs text-slate-500">
+          <span className="stars inline-flex items-center gap-0.5" aria-label={`التقييم ${product.rating} من 5`}>
+            {Array.from({ length: 5 }, (_, index) => (
+              <Star key={index} size={12} strokeWidth={1.5} className={index < Math.round(product.rating) ? "fill-amber-400 text-amber-400" : "text-slate-300"} aria-hidden="true" />
+            ))}
           </span>
           <span>({product.review_count})</span>
-        </div>
+        </div> : <span className="text-xs text-slate-400">لا توجد تقييمات بعد</span>}
 
         {/* Prices */}
         <div className="flex items-baseline gap-2 mt-auto pt-2">
@@ -130,13 +130,14 @@ export default function ProductCard({ product, compact }: Props) {
         <button
           onClick={handleAddToCart}
           disabled={isOutOfStock}
+          style={isOutOfStock ? undefined : { backgroundColor: "#137c72", color: "#ffffff" }}
           className={`mt-2 w-full py-2 rounded-xl text-sm font-bold transition-all duration-200
             ${isOutOfStock
               ? "bg-slate-100 text-slate-400 cursor-not-allowed"
-              : "bg-[#f37021] hover:bg-[#d45f10] text-white shadow-sm hover:shadow-md active:scale-95"
+              : "bg-[#137c72] hover:bg-[#0b5e58] text-white shadow-sm hover:shadow-md active:scale-95"
             }`}
         >
-          {isOutOfStock ? "نفد المخزون" : "أضف للسلة"}
+          {isOutOfStock ? "نفد المخزون" : <span className="inline-flex items-center justify-center gap-2"><ShoppingCart size={16} aria-hidden="true" />أضف للسلة</span>}
         </button>
       </div>
     </Link>

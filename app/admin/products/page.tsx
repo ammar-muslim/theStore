@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
+import { BadgePercent, Check, CheckCircle2, CircleX, ImagePlus, Sparkles, Star, X } from "lucide-react";
 import { formatEGP, getDiscountPercent } from "@/lib/utils";
 import type { Product, Category } from "@/lib/types";
 
@@ -150,7 +151,7 @@ export default function AdminProductsPage() {
     <div className="space-y-6">
       {toast && (
         <div className={`fixed top-5 left-1/2 -translate-x-1/2 z-[9999] px-5 py-3 rounded-xl text-white font-bold shadow-xl ${toast.ok ? "bg-emerald-600" : "bg-red-600"}`}>
-          {toast.ok ? "✓" : "✕"} {toast.msg}
+          {toast.ok ? <Check size={16} aria-hidden="true" /> : <CircleX size={16} aria-hidden="true" />} {toast.msg}
         </div>
       )}
 
@@ -159,7 +160,7 @@ export default function AdminProductsPage() {
           <h1 className="text-2xl font-black text-slate-900">إدارة المنتجات</h1>
           <p className="text-sm text-slate-500">{products.length} منتج</p>
         </div>
-        <button onClick={openCreate} className="bg-[#f37021] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#d45f10] transition-colors">
+        <button onClick={openCreate} className="bg-[#137c72] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#0b5e58] transition-colors">
           + إضافة منتج
         </button>
       </div>
@@ -170,7 +171,7 @@ export default function AdminProductsPage() {
           value={search}
           onChange={(e) => { setLoading(true); setSearch(e.target.value); }}
           placeholder="ابحث عن منتج..."
-          className="flex-1 max-w-sm px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#f37021] text-sm bg-white"
+          className="flex-1 max-w-sm px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm bg-white"
         />
       </div>
 
@@ -206,7 +207,7 @@ export default function AdminProductsPage() {
                     </td>
                     <td className="px-4 py-3 text-slate-600 hidden sm:table-cell">{p.category_name || "—"}</td>
                     <td className="px-4 py-3">
-                      <div className="font-bold text-[#f37021]">{formatEGP(p.price)}</div>
+                      <div className="font-bold text-[#137c72]">{formatEGP(p.price)}</div>
                       {p.old_price && p.old_price > p.price && (
                         <div className="text-xs text-red-500 font-semibold">-{getDiscountPercent(p.price, p.old_price)}%</div>
                       )}
@@ -249,26 +250,26 @@ export default function AdminProductsPage() {
               <h2 className="font-black text-xl text-slate-900">
                 {editingId ? "تعديل المنتج" : "إضافة منتج جديد"}
               </h2>
-              <button onClick={() => setModalOpen(false)} className="text-2xl text-slate-500 hover:text-slate-700">✕</button>
+              <button onClick={() => setModalOpen(false)} className="text-slate-500 hover:text-slate-700" aria-label="إغلاق نموذج المنتج"><X size={21} aria-hidden="true" /></button>
             </div>
 
             <form onSubmit={handleSave} className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm font-bold text-slate-700 mb-1 block">اسم المنتج *</label>
-                  <input required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#f37021] text-sm" />
+                  <input required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm" />
                 </div>
                 <div>
                   <label className="text-sm font-bold text-slate-700 mb-1 block">SKU *</label>
-                  <input required value={form.sku} onChange={(e) => setForm((f) => ({ ...f, sku: e.target.value }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#f37021] text-sm" dir="ltr" />
+                  <input required value={form.sku} onChange={(e) => setForm((f) => ({ ...f, sku: e.target.value }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm" dir="ltr" />
                 </div>
                 <div>
                   <label className="text-sm font-bold text-slate-700 mb-1 block">الماركة *</label>
-                  <input required value={form.brand} onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#f37021] text-sm" />
+                  <input required value={form.brand} onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm" />
                 </div>
                 <div>
                   <label className="text-sm font-bold text-slate-700 mb-1 block">التصنيف *</label>
-                  <select required value={form.category_id} onChange={(e) => setForm((f) => ({ ...f, category_id: Number(e.target.value) }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#f37021] text-sm">
+                  <select required value={form.category_id} onChange={(e) => setForm((f) => ({ ...f, category_id: Number(e.target.value) }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm">
                     <option value="">-- اختر تصنيفًا --</option>
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -279,29 +280,29 @@ export default function AdminProductsPage() {
                 </div>
                 <div>
                   <label className="text-sm font-bold text-slate-700 mb-1 block">السعر الحالي (ج.م) *</label>
-                  <input required type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value ? Number(e.target.value) : "" }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#f37021] text-sm" />
+                  <input required type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value ? Number(e.target.value) : "" }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm" />
                 </div>
                 <div>
                   <label className="text-sm font-bold text-slate-700 mb-1 block">السعر قبل الخصم (اختياري)</label>
-                  <input type="number" min="0" step="0.01" value={form.old_price} onChange={(e) => setForm((f) => ({ ...f, old_price: e.target.value ? Number(e.target.value) : "" }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#f37021] text-sm" />
+                  <input type="number" min="0" step="0.01" value={form.old_price} onChange={(e) => setForm((f) => ({ ...f, old_price: e.target.value ? Number(e.target.value) : "" }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm" />
                 </div>
                 <div>
                   <label className="text-sm font-bold text-slate-700 mb-1 block">الكمية في المخزون</label>
-                  <input type="number" min="0" value={form.stock} onChange={(e) => setForm((f) => ({ ...f, stock: e.target.value ? Number(e.target.value) : "" }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#f37021] text-sm" />
+                  <input type="number" min="0" value={form.stock} onChange={(e) => setForm((f) => ({ ...f, stock: e.target.value ? Number(e.target.value) : "" }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm" />
                 </div>
                 <div>
                   <label className="text-sm font-bold text-slate-700 mb-1 block">مدة الضمان (أشهر)</label>
-                  <input type="number" min="1" value={form.warranty_months} onChange={(e) => setForm((f) => ({ ...f, warranty_months: Number(e.target.value) }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#f37021] text-sm" />
+                  <input type="number" min="1" value={form.warranty_months} onChange={(e) => setForm((f) => ({ ...f, warranty_months: Number(e.target.value) }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm" />
                 </div>
               </div>
 
               <div>
                 <label className="text-sm font-bold text-slate-700 mb-1 block">وصف مختصر</label>
-                <input value={form.short_description} onChange={(e) => setForm((f) => ({ ...f, short_description: e.target.value }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#f37021] text-sm" />
+                <input value={form.short_description} onChange={(e) => setForm((f) => ({ ...f, short_description: e.target.value }))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm" />
               </div>
               <div>
                 <label className="text-sm font-bold text-slate-700 mb-1 block">وصف كامل *</label>
-                <textarea required rows={4} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} className="w-full px-4 py-3 border border-slate-200 rounded-xl outline-none focus:border-[#f37021] text-sm resize-none" />
+                <textarea required rows={4} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} className="w-full px-4 py-3 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm resize-none" />
               </div>
 
               {/* Images */}
@@ -311,13 +312,13 @@ export default function AdminProductsPage() {
                   {form.images.map((img, i) => (
                     <div key={i} className="relative w-16 h-16 bg-slate-100 rounded-xl overflow-hidden">
                       <Image src={img} alt="" fill className="object-contain p-1" unoptimized />
-                      <button type="button" onClick={() => setForm((f) => ({ ...f, images: f.images.filter((_, j) => j !== i) }))} className="absolute top-0 left-0 w-5 h-5 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center">✕</button>
+                      <button type="button" onClick={() => setForm((f) => ({ ...f, images: f.images.filter((_, j) => j !== i) }))} aria-label="إزالة الصورة" className="absolute top-0 left-0 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white"><X size={12} aria-hidden="true" /></button>
                     </div>
                   ))}
                 </div>
                 <div className="flex gap-3 flex-wrap items-center">
                   <label className="cursor-pointer bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-xl text-sm font-semibold transition-colors">
-                    {uploadingImage ? "⏳ جاري الرفع..." : "📁 رفع صورة"}
+                    <span className="inline-flex items-center gap-2">{uploadingImage ? "جارٍ الرفع..." : <><ImagePlus size={16} aria-hidden="true" />رفع صورة</>}</span>
                     <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
                   </label>
                   <div className="flex gap-2 flex-1">
@@ -332,7 +333,7 @@ export default function AdminProductsPage() {
                           if (val) { setForm((f) => ({ ...f, images: [...f.images, val] })); (e.target as HTMLInputElement).value = ""; }
                         }
                       }}
-                      className="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-[#f37021]"
+                      className="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-[#137c72]"
                     />
                   </div>
                 </div>
@@ -349,8 +350,8 @@ export default function AdminProductsPage() {
                   </div>
                 ))}
                 <div className="flex gap-2 mt-2">
-                  <input placeholder="الخاصية (مثال: المعالج)" value={specKey} onChange={(e) => setSpecKey(e.target.value)} className="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-[#f37021]" />
-                  <input placeholder="القيمة" value={specVal} onChange={(e) => setSpecVal(e.target.value)} className="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-[#f37021]" />
+                  <input placeholder="الخاصية (مثال: المعالج)" value={specKey} onChange={(e) => setSpecKey(e.target.value)} className="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-[#137c72]" />
+                  <input placeholder="القيمة" value={specVal} onChange={(e) => setSpecVal(e.target.value)} className="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-[#137c72]" />
                   <button type="button" onClick={addSpec} className="px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">+</button>
                 </div>
               </div>
@@ -358,25 +359,25 @@ export default function AdminProductsPage() {
               {/* Flags */}
               <div className="flex flex-wrap gap-4">
                 {[
-                  { key: "is_featured", label: "⭐ مميز" },
-                  { key: "is_deal", label: "🔥 عرض" },
-                  { key: "is_new", label: "✨ جديد" },
-                  { key: "is_active", label: "✅ مفعّل" },
-                ].map(({ key, label }) => (
+                  { key: "is_featured", label: "مميز", Icon: Star },
+                  { key: "is_deal", label: "عرض", Icon: BadgePercent },
+                  { key: "is_new", label: "جديد", Icon: Sparkles },
+                  { key: "is_active", label: "مفعّل", Icon: CheckCircle2 },
+                ].map(({ key, label, Icon }) => (
                   <label key={key} className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={form[key as keyof ProductFormData] as boolean}
                       onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.checked }))}
-                      className="accent-[#f37021] w-4 h-4"
+                      className="accent-[#137c72] w-4 h-4"
                     />
-                    <span className="text-sm font-semibold">{label}</span>
+                    <span className="flex items-center gap-1.5 text-sm font-semibold"><Icon size={15} aria-hidden="true" />{label}</span>
                   </label>
                 ))}
               </div>
 
               <div className="flex gap-3 pt-4 border-t border-slate-100">
-                <button type="submit" disabled={saving} className="bg-[#f37021] text-white px-6 py-2.5 rounded-xl font-bold hover:bg-[#d45f10] transition-colors disabled:opacity-60">
+                <button type="submit" disabled={saving} className="bg-[#137c72] text-white px-6 py-2.5 rounded-xl font-bold hover:bg-[#0b5e58] transition-colors disabled:opacity-60">
                   {saving ? "⏳ جاري الحفظ..." : editingId ? "حفظ التعديلات" : "إضافة المنتج"}
                 </button>
                 <button type="button" onClick={() => setModalOpen(false)} className="border border-slate-200 text-slate-700 px-6 py-2.5 rounded-xl font-bold hover:bg-slate-50 transition-colors">

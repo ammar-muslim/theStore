@@ -324,10 +324,10 @@ export function getStoreSettings(): StoreSettings {
   const map = new Map(rows.map((r) => [r.key, r.value]));
 
   return {
-    store_name: map.get("store_name") || "تو تك مصر | 2Tech Egypt",
-    store_tagline: map.get("store_tagline") || "متجر الإلكترونيات الأول في مصر",
-    hotline: map.get("hotline") || "16420",
-    support_email: map.get("support_email") || "support@2tech.eg",
+    store_name: map.get("store_name") || "مدار للإلكترونيات | MADAR ELECTRONICS",
+    store_tagline: map.get("store_tagline") || "أجهزة وتقنيات لكل يوم",
+    hotline: map.get("hotline") || "",
+    support_email: map.get("support_email") || "",
     shipping_fee: Number(map.get("shipping_fee") || "95"),
     free_shipping_threshold: Number(map.get("free_shipping_threshold") || "5000"),
     payment_mode: (map.get("payment_mode") === "LIVE" ? "LIVE" : "MOCK_SAFE"),
@@ -336,14 +336,11 @@ export function getStoreSettings(): StoreSettings {
     enable_valu: map.get("enable_valu") === "true",
     enable_bank_installment: map.get("enable_bank_installment") === "true",
     enable_home_delivery: map.get("enable_home_delivery") !== "false",
-    enable_store_pickup: map.get("enable_store_pickup") !== "false",
-    branches: safeJsonParse<string[]>(map.get("branches"), [
-      "فرع سيتي ستارز - مدينة نصر",
-      "فرع مول العرب - 6 أكتوبر",
-    ]),
+    enable_store_pickup: map.get("enable_store_pickup") === "true",
+    branches: safeJsonParse<string[]>(map.get("branches"), []),
     announcement_text:
       map.get("announcement_text") ||
-      "شحن مجاني للطلبات فوق 5,000 ج.م • الدفع عند الاستلام عبر واتساب",
+      "تصفّح المنتجات وتحقق من السعر والتوفر قبل إرسال طلبك",
   };
 }
 

@@ -2,6 +2,7 @@
 import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { Package, Settings } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 import { formatEGP, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/utils";
 import type { Order } from "@/lib/types";
@@ -81,7 +82,7 @@ function AccountPageContent() {
               if (nextTab === "orders") setLoadingOrders(true);
             }}
             className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all
-              ${tab === t.key ? "bg-white shadow text-[#f37021]" : "text-slate-600 hover:text-slate-900"}`}
+              ${tab === t.key ? "bg-white shadow text-[#137c72]" : "text-slate-600 hover:text-slate-900"}`}
           >
             {t.label}
           </button>
@@ -92,20 +93,20 @@ function AccountPageContent() {
         <div className="bg-white rounded-2xl border border-slate-100 p-8 max-w-lg">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 bg-[#f37021] rounded-full flex items-center justify-center text-white font-black text-2xl">
+              <div className="w-14 h-14 bg-[#137c72] rounded-full flex items-center justify-center text-white font-black text-2xl">
                 {user.name[0]}
               </div>
               <div>
                 <div className="font-black text-lg text-slate-900">{user.name}</div>
                 <div className="text-sm text-slate-500">{user.email}</div>
                 {user.role === "ADMIN" && (
-                  <span className="text-xs bg-[#f37021] text-white px-2 py-0.5 rounded-full font-bold">مدير</span>
+                  <span className="text-xs bg-[#137c72] text-white px-2 py-0.5 rounded-full font-bold">مدير</span>
                 )}
               </div>
             </div>
             <button
               onClick={handleEditToggle}
-              className="text-sm font-semibold text-[#f37021] border border-[#f37021] px-4 py-2 rounded-xl hover:bg-[#f37021] hover:text-white transition-all"
+              className="text-sm font-semibold text-[#137c72] border border-[#137c72] px-4 py-2 rounded-xl hover:bg-[#137c72] hover:text-white transition-all"
             >
               {editMode ? "إلغاء" : "تعديل"}
             </button>
@@ -125,7 +126,7 @@ function AccountPageContent() {
                     type={f.type}
                     value={form[f.key as keyof typeof form]}
                     onChange={(e) => setForm((prev) => ({ ...prev, [f.key]: e.target.value }))}
-                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#f37021] text-sm"
+                    className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm"
                     dir={f.ltr ? "ltr" : "rtl"}
                   />
                 </div>
@@ -133,7 +134,7 @@ function AccountPageContent() {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="w-full bg-[#f37021] text-white py-3 rounded-xl font-bold hover:bg-[#d45f10] transition-colors disabled:opacity-60"
+                className="w-full bg-[#137c72] text-white py-3 rounded-xl font-bold hover:bg-[#0b5e58] transition-colors disabled:opacity-60"
               >
                 {saving ? "⏳ جاري الحفظ..." : "حفظ التغييرات"}
               </button>
@@ -161,7 +162,7 @@ function AccountPageContent() {
                 href="/admin"
                 className="flex items-center justify-center gap-2 w-full bg-slate-900 text-white py-3 rounded-xl font-bold hover:bg-slate-800 transition-colors"
               >
-                ⚙️ فتح لوحة الإدارة
+                <span className="inline-flex items-center gap-2"><Settings size={17} aria-hidden="true" />فتح لوحة الإدارة</span>
               </Link>
             </div>
           )}
@@ -174,9 +175,9 @@ function AccountPageContent() {
             <div className="text-center py-12 text-slate-400">⏳ جاري تحميل طلباتك...</div>
           ) : orders.length === 0 ? (
             <div className="text-center py-16 text-slate-400">
-              <div className="text-5xl mb-4">📦</div>
+              <Package size={36} strokeWidth={1.5} className="mx-auto mb-4 text-slate-400" aria-hidden="true" />
               <p className="font-semibold text-lg">لا توجد طلبات حتى الآن</p>
-              <Link href="/products" className="text-[#f37021] hover:underline mt-2 inline-block font-semibold">
+              <Link href="/products" className="text-[#137c72] hover:underline mt-2 inline-block font-semibold">
                 ابدأ التسوق الآن
               </Link>
             </div>
@@ -206,7 +207,7 @@ function AccountPageContent() {
                   <div className="space-y-2 mb-4">
                     {order.items.map((item) => (
                       <div key={item.id} className="flex items-center gap-3 text-sm text-slate-700">
-                        <div className="w-2 h-2 rounded-full bg-[#f37021] shrink-0" />
+                        <div className="w-2 h-2 rounded-full bg-[#137c72] shrink-0" />
                         <span className="flex-1">{item.product_name}</span>
                         <span className="text-slate-500">{item.quantity}×</span>
                         <span className="font-bold">{formatEGP(item.line_total)}</span>
@@ -219,7 +220,7 @@ function AccountPageContent() {
                   <div className="text-xs text-slate-500">
                     {order.shipping_method === "STORE_PICKUP" ? `استلام من: ${order.pickup_branch}` : `توصيل إلى: ${order.governorate}، ${order.city}`}
                   </div>
-                  <div className="font-black text-[#f37021] text-base">{formatEGP(order.total)}</div>
+                  <div className="font-black text-[#137c72] text-base">{formatEGP(order.total)}</div>
                 </div>
               </div>
             ))

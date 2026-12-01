@@ -131,7 +131,7 @@ export default function AdminCategoriesPage() {
           <input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-normal" />
         </label>
         <div className="flex gap-2 md:col-span-2">
-          <button disabled={saving} className="rounded-lg bg-[#f37021] px-4 py-2 font-bold text-white disabled:opacity-60">{saving ? "جارٍ الحفظ..." : editingId ? "حفظ التعديلات" : "إضافة التصنيف"}</button>
+          <button disabled={saving} className="rounded-lg bg-[#137c72] px-4 py-2 font-bold text-white disabled:opacity-60">{saving ? "جارٍ الحفظ..." : editingId ? "حفظ التعديلات" : "إضافة التصنيف"}</button>
           {editingId && <button type="button" onClick={resetForm} className="rounded-lg border border-slate-300 px-4 py-2 font-semibold">إلغاء</button>}
         </div>
       </form>

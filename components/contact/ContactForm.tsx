@@ -40,7 +40,7 @@ export default function ContactForm() {
       </div>
       <label className="block space-y-1 text-sm font-semibold text-slate-700">الرسالة<textarea name="message" required minLength={5} rows={5} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-normal" /></label>
       {message && <p role={sent ? "status" : "alert"} className={`text-sm ${sent ? "text-emerald-700" : "text-red-600"}`}>{message}</p>}
-      <button disabled={sending} className="rounded-lg bg-[#f37021] px-5 py-3 font-bold text-white disabled:opacity-60">{sending ? "جارٍ الإرسال..." : "إرسال الرسالة"}</button>
+      <button disabled={sending} className="rounded-lg bg-[#137c72] px-5 py-3 font-bold text-white disabled:opacity-60">{sending ? "جارٍ الإرسال..." : "إرسال الرسالة"}</button>
     </form>
   );
 }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser, requireUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getStoreSettings, getUserOrders } from "@/lib/store-queries";
-import { calculateCouponDiscount, handleApiError } from "@/lib/api-utils";
+import { handleApiError } from "@/lib/api-utils";
 import { safeJsonParse } from "@/lib/utils";
 import type { PaymentMethod, ShippingMethod } from "@/lib/types";
 
@@ -31,7 +31,6 @@ export async function POST(req: NextRequest) {
     const shippingMethod = String(body.shipping_method || "HOME_DELIVERY") as ShippingMethod;
     const pickupBranch = body.pickup_branch ? String(body.pickup_branch).trim() : null;
     const paymentMethod = String(body.payment_method || "COD") as PaymentMethod;
-    const couponCode = body.coupon_code ? String(body.coupon_code).trim() : null;
     const itemsInput = Array.isArray(body.items) ? body.items : [];
 
     if (!customerName || customerName.length < 2) {
@@ -64,9 +63,21 @@ export async function POST(req: NextRequest) {
     if (itemsInput.length === 0) {
       return NextResponse.json({ error: "سلة المشتريات فارغة" }, { status: 400 });
     }
+    if (body.coupon_code) {
+      return NextResponse.json({ error: "القسائم غير مفعّلة لهذا المتجر حاليًا" }, { status: 400 });
+    }
 
     const db = getDb();
     const settings = getStoreSettings();
+    if (paymentMethod === "COD" && !settings.enable_cod) {
+      return NextResponse.json({ error: "الدفع عند الاستلام غير متاح حاليًا" }, { status: 400 });
+    }
+    if (shippingMethod === "HOME_DELIVERY" && !settings.enable_home_delivery) {
+      return NextResponse.json({ error: "التوصيل للمنزل غير متاح حاليًا" }, { status: 400 });
+    }
+    if (shippingMethod === "STORE_PICKUP" && (!settings.enable_store_pickup || !settings.branches.includes(pickupBranch || ""))) {
+      return NextResponse.json({ error: "فرع الاستلام غير متاح" }, { status: 400 });
+    }
 
     db.exec("BEGIN IMMEDIATE");
     try {
@@ -123,7 +134,8 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const coupon = calculateCouponDiscount(couponCode, subtotal);
+      // Coupons are disabled in this store build; never apply an unverified discount.
+      const coupon = { discount: 0, normalizedCode: null };
       const shippingFee =
         shippingMethod === "STORE_PICKUP" || subtotal >= settings.free_shipping_threshold
           ? 0
@@ -133,7 +145,7 @@ export async function POST(req: NextRequest) {
       const paymentStatus = paymentMethod === "COD" ? "PENDING" : "PAID";
       const orderStatus = paymentMethod === "COD" ? "PENDING" : "CONFIRMED";
 
-      const orderNumber = `2T-${new Date().getFullYear()}-${Math.floor(
+      const orderNumber = `MD-${new Date().getFullYear()}-${Math.floor(
         1000 + Math.random() * 9000
       )}`;
 

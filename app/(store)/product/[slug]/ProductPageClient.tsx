@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Banknote, FileText, Heart, MessageCircle, Minus, Plus, RotateCcw, Settings, ShieldCheck, ShoppingCart, Star, Truck } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
 import { useApp } from "@/contexts/AppContext";
 import { formatEGP, getDiscountPercent } from "@/lib/utils";
@@ -35,6 +36,7 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
     `سعر القطعة: ${formatEGP(product.price)}`,
     `الإجمالي: ${formatEGP(product.price * qty)}`,
   ].join("\n");
+  const whatsAppUrl = buildWhatsAppLink(buyNowMessage);
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
@@ -78,11 +80,11 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
     <div className="max-w-[1400px] mx-auto px-4 py-6">
       {/* Breadcrumb */}
       <nav className="text-sm text-slate-500 mb-6 flex items-center gap-2 flex-wrap">
-        <Link href="/" className="hover:text-[#f37021]">الرئيسية</Link>
+        <Link href="/" className="hover:text-[#137c72]">الرئيسية</Link>
         <span>›</span>
         {product.category_slug && (
           <>
-            <Link href={`/category/${product.category_slug}`} className="hover:text-[#f37021]">
+            <Link href={`/category/${product.category_slug}`} className="hover:text-[#137c72]">
               {product.category_name}
             </Link>
             <span>›</span>
@@ -117,7 +119,7 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
                   key={i}
                   onClick={() => setActiveImage(i)}
                   className={`relative w-16 h-16 rounded-xl border-2 overflow-hidden transition-all
-                    ${i === activeImage ? "border-[#f37021] shadow-md" : "border-slate-200 opacity-60 hover:opacity-100"}`}
+                    ${i === activeImage ? "border-[#137c72] shadow-md" : "border-slate-200 opacity-60 hover:opacity-100"}`}
                 >
                   <Image src={img} alt="" fill className="object-contain p-1" unoptimized />
                 </button>
@@ -129,18 +131,17 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
         {/* Info */}
         <div className="flex flex-col gap-4">
           <div>
-            <div className="text-sm font-bold text-[#f37021] uppercase tracking-wider mb-1">
+            <div className="text-sm font-bold text-[#137c72] uppercase tracking-wider mb-1">
               {product.brand}
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">
               {product.name}
             </h1>
             <div className="flex items-center gap-3 mt-2">
-              <div className="stars">
-                {"★".repeat(Math.round(product.rating))}
-                {"☆".repeat(5 - Math.round(product.rating))}
+              <div className="inline-flex items-center gap-0.5" aria-label={`التقييم ${product.rating} من 5`}>
+                {Array.from({ length: 5 }, (_, index) => <Star key={index} size={14} strokeWidth={1.5} className={index < Math.round(product.rating) ? "fill-amber-400 text-amber-400" : "text-slate-300"} aria-hidden="true" />)}
               </div>
-              <span className="text-sm text-slate-500">({product.review_count} تقييم)</span>
+              <span className="text-sm text-slate-500">{product.review_count > 0 ? `(${product.review_count} تقييم)` : "لا توجد تقييمات بعد"}</span>
               <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${product.stock > 0 ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>
                 {product.stock > 0 ? `متوفر (${product.stock} قطعة)` : "نفد المخزون"}
               </span>
@@ -149,7 +150,7 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
 
           {/* Price */}
           <div className="flex items-baseline gap-3">
-            <span className="text-3xl font-black text-[#f37021]">{formatEGP(product.price)}</span>
+            <span className="text-3xl font-black text-[#137c72]">{formatEGP(product.price)}</span>
             {product.old_price && product.old_price > product.price && (
               <>
                 <span className="text-lg text-slate-400 line-through">{formatEGP(product.old_price)}</span>
@@ -161,7 +162,7 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
           </div>
 
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 text-sm">
-            <span className="font-bold text-emerald-800">💵 الدفع عند الاستلام</span>
+            <span className="inline-flex items-center gap-1.5 font-bold text-emerald-800"><Banknote size={16} aria-hidden="true" />الدفع عند الاستلام</span>
             <span className="text-emerald-700"> — أرسل طلبك عبر واتساب وادفع عند استلامه.</span>
           </div>
 
@@ -179,16 +180,18 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
                 <button
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
                   className="w-10 h-10 font-bold text-slate-700 hover:bg-slate-100 transition-colors"
+                  aria-label="تقليل الكمية"
                 >
-                  -
+                  <Minus size={16} className="mx-auto" aria-hidden="true" />
                 </button>
                 <span className="w-12 text-center font-bold">{qty}</span>
                 <button
                   onClick={() => setQty((q) => Math.min(product.stock, q + 1))}
                   disabled={qty >= product.stock}
                   className="w-10 h-10 font-bold text-slate-700 hover:bg-slate-100 transition-colors disabled:opacity-30"
+                  aria-label="زيادة الكمية"
                 >
-                  +
+                  <Plus size={16} className="mx-auto" aria-hidden="true" />
                 </button>
               </div>
               <button
@@ -197,7 +200,7 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
                   ${inWishlist ? "border-red-400 bg-red-50 text-red-500" : "border-slate-200 text-slate-400 hover:border-red-300"}`}
                 aria-label="إضافة للمفضلة"
               >
-                {inWishlist ? "♥" : "♡"}
+                <Heart size={18} strokeWidth={1.8} className={inWishlist ? "fill-red-500 text-red-500" : ""} aria-hidden="true" />
               </button>
             </div>
             <button
@@ -206,34 +209,36 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
               className={`w-full py-4 rounded-xl font-black text-lg transition-all shadow-lg
                 ${isOutOfStock
                   ? "bg-slate-200 text-slate-500 cursor-not-allowed"
-                  : "bg-[#f37021] hover:bg-[#d45f10] text-white hover:shadow-xl active:scale-[0.98]"}`}
+                  : "bg-[#137c72] hover:bg-[#0b5e58] text-white hover:shadow-xl active:scale-[0.98]"}`}
             >
-              {isOutOfStock ? "نفد المخزون" : "🛒 أضف للسلة"}
+              {isOutOfStock ? "نفد المخزون" : <span className="inline-flex items-center justify-center gap-2"><ShoppingCart size={18} aria-hidden="true" />أضف للسلة</span>}
             </button>
-            <a
-              href={buildWhatsAppLink(buyNowMessage)}
+            {whatsAppUrl && (
+              <a
+              href={whatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={`w-full py-4 rounded-xl font-black text-lg text-center transition-all border-2
                 ${isOutOfStock
                   ? "opacity-0 pointer-events-none"
-                  : "border-[#f37021] text-[#f37021] hover:bg-[#f37021] hover:text-white"}`}
+                  : "border-[#137c72] text-[#137c72] hover:bg-[#137c72] hover:text-white"}`}
             >
-              اشتري الآن عبر واتساب
-            </a>
+              <span className="inline-flex items-center justify-center gap-2"><MessageCircle size={17} aria-hidden="true" />اشتري الآن عبر واتساب</span>
+              </a>
+            )}
           </div>
 
           {/* Trust badges */}
           <div className="grid grid-cols-3 gap-2 pt-2">
             {[
-              ["🛡️", "ضمان الوكيل", `${product.warranty_months} شهر`],
-              ["🔄", "استرجاع", "خلال 14 يومًا"],
-              ["🚀", "توصيل", "2-5 أيام"],
-            ].map(([icon, label, val]) => (
-              <div key={label as string} className="flex flex-col items-center bg-slate-50 rounded-xl p-3 text-center">
-                <span className="text-xl">{icon}</span>
-                <span className="text-xs font-bold text-slate-800 mt-1">{label as string}</span>
-                <span className="text-xs text-slate-500">{val as string}</span>
+              { Icon: ShieldCheck, label: "الضمان", value: product.warranty_months ? `${product.warranty_months} شهر` : "راجع تفاصيل المنتج" },
+              { Icon: RotateCcw, label: "الاسترجاع", value: "راجع الشروط قبل الطلب" },
+              { Icon: Truck, label: "التوصيل", value: "التفاصيل في إتمام الطلب" },
+            ].map(({ Icon, label, value }) => (
+              <div key={label} className="flex flex-col items-center bg-slate-50 rounded-xl p-3 text-center">
+                <Icon size={20} strokeWidth={1.7} className="text-[#137c72]" aria-hidden="true" />
+                <span className="text-xs font-bold text-slate-800 mt-1">{label}</span>
+                <span className="text-xs text-slate-500">{value}</span>
               </div>
             ))}
           </div>
@@ -246,7 +251,7 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
           {/* Description */}
           <div>
             <h2 className="text-lg font-black text-slate-900 mb-4 flex items-center gap-2">
-              📄 وصف المنتج
+              <FileText size={17} aria-hidden="true" /> وصف المنتج
             </h2>
             <div className="text-sm text-slate-600 leading-loose whitespace-pre-line">
               {product.description}
@@ -257,7 +262,7 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
           {Object.keys(product.specs).length > 0 && (
             <div>
               <h2 className="text-lg font-black text-slate-900 mb-4 flex items-center gap-2">
-                ⚙️ المواصفات التقنية
+                <Settings size={17} aria-hidden="true" /> المواصفات التقنية
               </h2>
               <div className="space-y-2">
                 {Object.entries(product.specs).map(([key, val]) => (
@@ -276,11 +281,11 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 mb-10">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-black text-slate-900">
-            💬 آراء العملاء ({reviews.length})
+            <span className="inline-flex items-center gap-2"><MessageCircle size={18} aria-hidden="true" />آراء العملاء ({reviews.length})</span>
           </h2>
           <button
             onClick={() => setShowReviewForm(!showReviewForm)}
-            className="text-sm font-semibold text-[#f37021] border border-[#f37021] px-4 py-2 rounded-xl hover:bg-[#f37021] hover:text-white transition-all"
+            className="text-sm font-semibold text-[#137c72] border border-[#137c72] px-4 py-2 rounded-xl hover:bg-[#137c72] hover:text-white transition-all"
           >
             {showReviewForm ? "إخفاء النموذج" : "+ أضف تقييمك"}
           </button>
@@ -294,7 +299,7 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
               placeholder="اسمك"
               value={reviewForm.author_name}
               onChange={(e) => setReviewForm((f) => ({ ...f, author_name: e.target.value }))}
-              className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#f37021] text-sm"
+              className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm"
               required
             />
             <div className="flex items-center gap-2">
@@ -304,9 +309,10 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
                   key={r}
                   type="button"
                   onClick={() => setReviewForm((f) => ({ ...f, rating: r }))}
-                  className={`text-2xl transition-transform hover:scale-125 ${r <= reviewForm.rating ? "text-amber-400" : "text-slate-300"}`}
+                  className={`transition-transform hover:scale-110 ${r <= reviewForm.rating ? "text-amber-400" : "text-slate-300"}`}
+                  aria-label={`${r} من 5`}
                 >
-                  ★
+                  <Star size={22} strokeWidth={1.6} className={r <= reviewForm.rating ? "fill-amber-400" : ""} aria-hidden="true" />
                 </button>
               ))}
             </div>
@@ -314,13 +320,13 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
               placeholder="اكتب تقييمك هنا..."
               value={reviewForm.comment}
               onChange={(e) => setReviewForm((f) => ({ ...f, comment: e.target.value }))}
-              className="w-full px-4 py-3 border border-slate-200 rounded-xl outline-none focus:border-[#f37021] text-sm resize-none h-28"
+              className="w-full px-4 py-3 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm resize-none h-28"
               required
             />
             <button
               type="submit"
               disabled={submittingReview}
-              className="bg-[#f37021] text-white px-6 py-2.5 rounded-xl font-bold hover:bg-[#d45f10] transition-colors disabled:opacity-60"
+              className="bg-[#137c72] text-white px-6 py-2.5 rounded-xl font-bold hover:bg-[#0b5e58] transition-colors disabled:opacity-60"
             >
               {submittingReview ? "جاري الإرسال..." : "نشر التقييم"}
             </button>
@@ -329,7 +335,7 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
 
         {reviews.length === 0 ? (
           <div className="text-center py-10 text-slate-400">
-            <div className="text-4xl mb-2">💬</div>
+              <MessageCircle size={30} strokeWidth={1.5} className="mx-auto mb-2" aria-hidden="true" />
             <p>لا توجد تقييمات حتى الآن. كن أول من يقيّم هذا المنتج!</p>
           </div>
         ) : (
@@ -339,8 +345,8 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <span className="font-bold text-slate-800">{r.author_name}</span>
-                    <div className="stars text-sm mt-0.5">
-                      {"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}
+                    <div className="mt-0.5 inline-flex items-center gap-0.5" aria-label={`التقييم ${r.rating} من 5`}>
+                      {Array.from({ length: 5 }, (_, index) => <Star key={index} size={13} strokeWidth={1.5} className={index < r.rating ? "fill-amber-400 text-amber-400" : "text-slate-300"} aria-hidden="true" />)}
                     </div>
                   </div>
                   <span className="text-xs text-slate-400 shrink-0">

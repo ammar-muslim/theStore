@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# مدار للإلكترونيات
 
-## Getting Started
+متجر إلكتروني عربي مبني بـ Next.js وSQLite، يضم واجهة تسوق ولوحة إدارة للكتالوج والطلبات وإعدادات المتجر.
 
-First, run the development server:
+## التشغيل المحلي
 
-```bash
+```powershell
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+افتح `http://localhost:3000`. انسخ `.env.example` إلى `.env.local` واضبط بيانات المدير الأول ورقم واتساب عند الحاجة. لا تستخدم كلمات مرور أو بيانات عملاء حقيقية في بيئة التطوير.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## أوامر المشروع
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev`: تشغيل بيئة التطوير.
+- `npm run lint`: فحص ESLint.
+- `npx tsc --noEmit`: فحص TypeScript.
+- `npm run build`: بناء نسخة الإنتاج.
+- `npm start`: تشغيل خادم الإنتاج بعد البناء.
 
-## Learn More
+## البيانات والإعدادات
 
-To learn more about Next.js, take a look at the following resources:
+تُخزن البيانات في SQLite على `./data/store.db` افتراضيًا، ويمكن تغيير المسار عبر `DATABASE_PATH`. تُنشأ بيانات الفئات والمنتجات الأولية عند غياب الفئات، ولا تُنشأ حسابات عملاء أو طلبات أو تقييمات افتراضية. إعداد المدير الأول عبر `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+المنتجات الأولية محتوى تمهيدي ويجب مراجعة المواصفات والأسعار والمخزون والضمان من المورد قبل البيع. راجع إعدادات المتجر لتحديد الشحن والفروع ووسائل التواصل. الدفع الإلكتروني غير مدمج حاليًا؛ الطلبات تستخدم الدفع عند الاستلام وتأكيد واتساب عند إعداد رقم المتجر.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## النشر
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+يلزم خادم Node وتخزين دائم لقاعدة SQLite والملفات المرفوعة. لا تنشر كـ static export. اقرأ [PROJECT_AUDIT_AND_DEPLOYMENT.md](PROJECT_AUDIT_AND_DEPLOYMENT.md) لمراجعة الأمان، متطلبات الإطلاق وخطوات النشر.

@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const uploadsDir = path.join(process.cwd(), "public", "uploads");
+    const uploadsDir = process.env.UPLOADS_DIR || path.join(process.cwd(), "public", "uploads");
     fs.mkdirSync(uploadsDir, { recursive: true });
 
     const filename = `img-${Date.now()}-${crypto.randomBytes(4).toString("hex")}${origExt}`;

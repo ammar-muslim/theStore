@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft, Banknote, Flame, Gamepad2, Gift, Laptop, RotateCcw, ShieldCheck, Smartphone, Snowflake, Sparkles, Star, Store, Truck, Tv, Wifi } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
 import type { Banner, Product, Category } from "@/lib/types";
 
@@ -37,7 +39,7 @@ function HeroSlider({ banners }: { banners: Banner[] }) {
         {/* Content */}
         <div className="relative z-10 p-8 md:p-14 max-w-xl">
           {banner.badge_text && (
-            <span className="inline-block bg-[#f37021] text-white text-xs font-bold px-3 py-1 rounded-full mb-4 shadow-lg">
+            <span className="inline-block bg-[#137c72] text-white text-xs font-bold px-3 py-1 rounded-full mb-4 shadow-lg">
               {banner.badge_text}
             </span>
           )}
@@ -52,7 +54,7 @@ function HeroSlider({ banners }: { banners: Banner[] }) {
           {banner.cta_link && (
             <Link
               href={banner.cta_link}
-              className="inline-flex items-center gap-2 bg-[#f37021] hover:bg-[#d45f10] text-white font-bold px-6 py-3 rounded-xl transition-all duration-200 shadow-xl hover:scale-105"
+              className="inline-flex items-center gap-2 bg-[#137c72] hover:bg-[#0b5e58] text-white font-bold px-6 py-3 rounded-xl transition-all duration-200 shadow-xl hover:scale-105"
             >
               {banner.cta_text || "تسوّق الآن"}
               <span>←</span>
@@ -68,7 +70,7 @@ function HeroSlider({ banners }: { banners: Banner[] }) {
             <button
               key={i}
               onClick={() => setCurrent(i)}
-              className={`h-2 rounded-full transition-all ${i === current ? "w-6 bg-[#f37021]" : "w-2 bg-white/50"}`}
+              className={`h-2 rounded-full transition-all ${i === current ? "w-6 bg-[#137c72]" : "w-2 bg-white/50"}`}
               aria-label={`الشريحة ${i + 1}`}
             />
           ))}
@@ -78,19 +80,22 @@ function HeroSlider({ banners }: { banners: Banner[] }) {
   );
 }
 
-function SectionHeader({ title, subtitle, link }: { title: string; subtitle?: string; link?: string }) {
+function SectionHeader({ title, subtitle, link, Icon }: { title: string; subtitle?: string; link?: string; Icon?: LucideIcon }) {
   return (
     <div className="flex items-center justify-between mb-6">
       <div>
-        <h2 className="text-xl sm:text-2xl font-black text-slate-900">{title}</h2>
+        <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-black text-slate-900">
+          {Icon && <Icon size={21} strokeWidth={1.9} className="text-[#137c72]" aria-hidden="true" />}
+          {title}
+        </h2>
         {subtitle && <p className="text-sm text-slate-500 mt-0.5">{subtitle}</p>}
       </div>
       {link && (
         <Link
           href={link}
-          className="text-sm font-semibold text-[#f37021] hover:underline flex items-center gap-1 shrink-0"
+          className="text-sm font-semibold text-[#137c72] hover:underline flex items-center gap-1 shrink-0"
         >
-          عرض الكل <span>←</span>
+          عرض الكل <ArrowLeft size={15} aria-hidden="true" />
         </Link>
       )}
     </div>
@@ -125,7 +130,7 @@ export default function HomeClient({
               </div>
               <div className="relative z-10">
                 {b.badge_text && (
-                  <span className="text-[10px] text-[#f37021] bg-[#f37021]/10 px-2 py-0.5 rounded-full font-bold border border-[#f37021]/30">
+                  <span className="text-[10px] text-[#137c72] bg-[#137c72]/10 px-2 py-0.5 rounded-full font-bold border border-[#137c72]/30">
                     {b.badge_text}
                   </span>
                 )}
@@ -144,17 +149,17 @@ export default function HomeClient({
             <Link
               key={cat.id}
               href={`/category/${cat.slug}`}
-              className="flex flex-col items-center gap-2 p-4 bg-white rounded-2xl border border-slate-100 hover:border-[#f37021] hover:shadow-md transition-all group text-center"
+              className="flex flex-col items-center gap-2 p-4 bg-white rounded-2xl border border-slate-100 hover:border-[#137c72] hover:shadow-md transition-all group text-center"
             >
-              <div className="text-3xl group-hover:scale-110 transition-transform">
-                {cat.slug.includes("laptop") || cat.slug.includes("computer") ? "💻"
-                  : cat.slug.includes("mobile") ? "📱"
-                  : cat.slug.includes("tv") ? "📺"
-                  : cat.slug.includes("appliance") ? "❄️"
-                  : cat.slug.includes("gaming") ? "🎮"
-                  : "🌐"}
+              <div className="text-slate-500 transition-transform group-hover:scale-110" aria-hidden="true">
+                {cat.slug.includes("laptop") || cat.slug.includes("computer") ? <Laptop size={28} strokeWidth={1.6} />
+                  : cat.slug.includes("mobile") ? <Smartphone size={28} strokeWidth={1.6} />
+                  : cat.slug.includes("tv") ? <Tv size={28} strokeWidth={1.6} />
+                  : cat.slug.includes("appliance") ? <Snowflake size={28} strokeWidth={1.6} />
+                  : cat.slug.includes("gaming") ? <Gamepad2 size={28} strokeWidth={1.6} />
+                  : <Wifi size={28} strokeWidth={1.6} />}
               </div>
-              <span className="text-xs font-bold text-slate-700 group-hover:text-[#f37021] transition-colors leading-tight">
+              <span className="text-xs font-bold text-slate-700 group-hover:text-[#137c72] transition-colors leading-tight">
                 {cat.name}
               </span>
             </Link>
@@ -163,19 +168,19 @@ export default function HomeClient({
       </section>
 
       {/* Benefits bar */}
-      <section className="bg-gradient-to-l from-[#fff4ed] to-[#fff] border border-[#f37021]/20 rounded-2xl px-6 py-5">
+      <section className="bg-gradient-to-l from-[#eaf6f3] to-[#fff] border border-[#137c72]/20 rounded-2xl px-6 py-5">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
-            ["🚀", "توصيل سريع", "2-5 أيام عمل في جميع أنحاء مصر"],
-            ["🔄", "استبدال واسترجاع", "خلال 14 يومًا"],
-            ["🛡️", "ضمان رسمي", "ضمان الوكيل المعتمد على جميع المنتجات"],
-            ["💵", "الدفع عند الاستلام", "أرسل طلبك عبر واتساب وادفع عند استلامه"],
-          ].map(([icon, title, desc]) => (
-            <div key={title as string} className="flex items-start gap-3">
-              <span className="text-2xl shrink-0">{icon}</span>
+            { Icon: Truck, title: "التوصيل", desc: "تظهر رسوم التوصيل في ملخص الطلب" },
+            { Icon: RotateCcw, title: "الاستبدال والاسترجاع", desc: "راجع الشروط قبل إرسال الطلب" },
+            { Icon: ShieldCheck, title: "مواصفات واضحة", desc: "راجع التفاصيل المتاحة في صفحة المنتج" },
+            { Icon: Banknote, title: "الدفع", desc: "الدفع عند الاستلام" },
+          ].map(({ Icon, title, desc }) => (
+            <div key={title} className="flex items-start gap-3">
+              <Icon size={22} strokeWidth={1.7} className="shrink-0 text-[#137c72]" aria-hidden="true" />
               <div>
-                <div className="font-bold text-sm text-slate-800">{title as string}</div>
-                <div className="text-xs text-slate-500 leading-relaxed">{desc as string}</div>
+                <div className="font-bold text-sm text-slate-800">{title}</div>
+                <div className="text-xs text-slate-500 leading-relaxed">{desc}</div>
               </div>
             </div>
           ))}
@@ -186,9 +191,10 @@ export default function HomeClient({
       {dealProducts.length > 0 && (
         <section>
           <SectionHeader
-            title="🔥 أحدث العروض"
-            subtitle="خصومات حصرية لفترة محدودة"
+            title="أحدث العروض"
+            subtitle="العروض النشطة عند توفرها"
             link="/products?deals=1"
+            Icon={Flame}
           />
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
             {dealProducts.map((p) => (
@@ -202,9 +208,10 @@ export default function HomeClient({
       {featuredProducts.length > 0 && (
         <section>
           <SectionHeader
-            title="⭐ مقترح لك"
-            subtitle="منتجات مختارة بعناية بناءً على تقييمات العملاء"
+            title="اختيارات مدار"
+            subtitle="مجموعة مختارة من أقسام المتجر"
             link="/products?featured=1"
+            Icon={Star}
           />
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
             {featuredProducts.map((p) => (
@@ -218,9 +225,10 @@ export default function HomeClient({
       {newProducts.length > 0 && (
         <section>
           <SectionHeader
-            title="✨ وصل حديثًا"
-            subtitle="أحدث المنتجات وصلت للتو إلى مستودعاتنا"
+            title="أحدث المنتجات"
+            subtitle="أحدث الإضافات إلى الكتالوج"
             link="/products?new=1"
+            Icon={Sparkles}
           />
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
             {newProducts.map((p) => (
@@ -234,39 +242,39 @@ export default function HomeClient({
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
           {
-            icon: "🏪",
-            title: "أكثر من 6 فروع",
-            desc: "نحن متواجدون في كبرى المولات والمراكز التجارية في القاهرة والإسكندرية والمحافظات",
-            link: "/branches",
-            linkText: "اعرف أقرب فرع",
+            Icon: Store,
+            title: "تصفّح الكتالوج",
+            desc: "قارن بين المنتجات حسب الفئة والمواصفات والسعر المعروض.",
+            link: "/products",
+            linkText: "عرض المنتجات",
           },
           {
-            icon: "📱",
-            title: "حمّل التطبيق",
-            desc: "اطلب من أي مكان، تتبع طلبك، واستلم إشعارات العروض الحصرية قبل الجميع",
-            link: "#",
-            linkText: "قريبًا",
-          },
-          {
-            icon: "🎁",
-            title: "برنامج المكافآت",
-            desc: "اجمع نقاط مع كل عملية شراء واستبدلها بخصومات حصرية على مشترياتك القادمة",
+            Icon: Smartphone,
+            title: "تابع طلباتك",
+            desc: "أنشئ حسابًا لمراجعة الطلبات المسجلة وبيانات حسابك.",
             link: "/account",
-            linkText: "سجّل الآن",
+            linkText: "حسابي",
+          },
+          {
+            Icon: Gift,
+            title: "تحتاج مساعدة؟",
+            desc: "أرسل استفسارك إلى إدارة المتجر من نموذج التواصل.",
+            link: "/contact",
+            linkText: "تواصل معنا",
           },
         ].map((item) => (
           <div
             key={item.title}
             className="bg-white rounded-2xl border border-slate-100 p-6 hover:shadow-lg transition-shadow"
           >
-            <div className="text-4xl mb-3">{item.icon}</div>
+            <item.Icon size={28} strokeWidth={1.7} className="mb-3 text-[#137c72]" aria-hidden="true" />
             <h3 className="font-black text-lg text-slate-900 mb-2">{item.title}</h3>
             <p className="text-sm text-slate-500 leading-relaxed mb-4">{item.desc}</p>
             <Link
               href={item.link}
-              className="text-sm font-semibold text-[#f37021] hover:underline"
+              className="text-sm font-semibold text-[#137c72] hover:underline"
             >
-              {item.linkText} →
+              {item.linkText} <ArrowLeft size={14} className="inline" aria-hidden="true" />
             </Link>
           </div>
         ))}

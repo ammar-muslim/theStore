@@ -24,10 +24,10 @@ export async function PUT(req: NextRequest) {
     );
 
     const pairs: Array<[string, string]> = [
-      ["store_name", String(body.store_name || "تو تك مصر | 2Tech Egypt")],
+      ["store_name", String(body.store_name || "مدار للإلكترونيات | MADAR ELECTRONICS")],
       ["store_tagline", String(body.store_tagline || "")],
-      ["hotline", String(body.hotline || "16420")],
-      ["support_email", String(body.support_email || "support@2tech.eg")],
+      ["hotline", String(body.hotline || "")],
+      ["support_email", String(body.support_email || "")],
       ["shipping_fee", String(Math.max(0, Number(body.shipping_fee ?? 95)))],
       [
         "free_shipping_threshold",

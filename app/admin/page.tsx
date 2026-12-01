@@ -2,6 +2,7 @@ import { getDb } from "@/lib/db";
 import { getAllOrders } from "@/lib/store-queries";
 import { formatEGP, ORDER_STATUS_LABELS } from "@/lib/utils";
 import Link from "next/link";
+import { AlertTriangle, Banknote, CheckCircle2, Clock3, Mail, Package, ShoppingCart, Users, BadgeCheck } from "lucide-react";
 
 export default async function AdminDashboard() {
   const db = getDb();
@@ -27,14 +28,14 @@ export default async function AdminDashboard() {
   const recentOrders = getAllOrders().slice(0, 8);
 
   const stats = [
-    { label: "إجمالي الإيرادات", value: formatEGP(Number(revenueRow.revenue || 0)), icon: "💰", color: "bg-emerald-50 border-emerald-200", textColor: "text-emerald-700", href: "/admin/orders" },
-    { label: "إجمالي الطلبات", value: String(revenueRow.total_orders || 0), icon: "🛒", color: "bg-blue-50 border-blue-200", textColor: "text-blue-700", href: "/admin/orders" },
-    { label: "طلبات قيد الانتظار", value: String(revenueRow.pending || 0), icon: "⏳", color: "bg-amber-50 border-amber-200", textColor: "text-amber-700", href: "/admin/orders?status=PENDING" },
-    { label: "إجمالي المنتجات", value: String(productRow.total || 0), icon: "📦", color: "bg-purple-50 border-purple-200", textColor: "text-purple-700", href: "/admin/products" },
-    { label: "مخزون منخفض", value: String(productRow.low_stock || 0), icon: "⚠️", color: "bg-red-50 border-red-200", textColor: "text-red-700", href: "/admin/products" },
-    { label: "العملاء المسجلون", value: String(customerRow.cnt || 0), icon: "👥", color: "bg-indigo-50 border-indigo-200", textColor: "text-indigo-700", href: "/admin/customers" },
-    { label: "طلبات تم تسليمها", value: String(revenueRow.delivered || 0), icon: "✅", color: "bg-teal-50 border-teal-200", textColor: "text-teal-700", href: "/admin/orders?status=DELIVERED" },
-    { label: "رسائل جديدة", value: String(msgRow.cnt || 0), icon: "✉️", color: "bg-pink-50 border-pink-200", textColor: "text-pink-700", href: "/admin/customers" },
+    { label: "إجمالي الإيرادات", value: formatEGP(Number(revenueRow.revenue || 0)), Icon: Banknote, color: "bg-emerald-50 border-emerald-200", textColor: "text-emerald-700", href: "/admin/orders" },
+    { label: "إجمالي الطلبات", value: String(revenueRow.total_orders || 0), Icon: ShoppingCart, color: "bg-blue-50 border-blue-200", textColor: "text-blue-700", href: "/admin/orders" },
+    { label: "طلبات قيد الانتظار", value: String(revenueRow.pending || 0), Icon: Clock3, color: "bg-amber-50 border-amber-200", textColor: "text-amber-700", href: "/admin/orders?status=PENDING" },
+    { label: "إجمالي المنتجات", value: String(productRow.total || 0), Icon: Package, color: "bg-emerald-50 border-orange-200", textColor: "text-orange-700", href: "/admin/products" },
+    { label: "مخزون منخفض", value: String(productRow.low_stock || 0), Icon: AlertTriangle, color: "bg-red-50 border-red-200", textColor: "text-red-700", href: "/admin/products" },
+    { label: "العملاء المسجلون", value: String(customerRow.cnt || 0), Icon: Users, color: "bg-indigo-50 border-indigo-200", textColor: "text-indigo-700", href: "/admin/customers" },
+    { label: "طلبات تم تسليمها", value: String(revenueRow.delivered || 0), Icon: BadgeCheck, color: "bg-teal-50 border-teal-200", textColor: "text-teal-700", href: "/admin/orders?status=DELIVERED" },
+    { label: "رسائل جديدة", value: String(msgRow.cnt || 0), Icon: Mail, color: "bg-pink-50 border-pink-200", textColor: "text-pink-700", href: "/admin/customers" },
   ];
 
   return (
@@ -52,7 +53,7 @@ export default async function AdminDashboard() {
             href={s.href}
             className={`${s.color} border rounded-2xl p-5 hover:shadow-md transition-all`}
           >
-            <div className="text-3xl mb-2">{s.icon}</div>
+            <s.Icon size={25} strokeWidth={1.7} className="mb-2 text-slate-600" aria-hidden="true" />
             <div className={`text-2xl font-black ${s.textColor}`}>{s.value}</div>
             <div className="text-xs text-slate-600 mt-1 font-medium">{s.label}</div>
           </Link>
@@ -64,14 +65,14 @@ export default async function AdminDashboard() {
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
           <div className="flex items-center justify-between mb-5">
             <h2 className="font-black text-lg text-slate-900">أحدث الطلبات</h2>
-            <Link href="/admin/orders" className="text-sm text-[#f37021] hover:underline font-semibold">
+            <Link href="/admin/orders" className="text-sm text-[#137c72] hover:underline font-semibold">
               عرض الكل
             </Link>
           </div>
           <div className="space-y-3">
             {recentOrders.map((order) => (
               <div key={order.id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors">
-                <div className="w-10 h-10 bg-[#f37021]/10 rounded-xl flex items-center justify-center font-bold text-[#f37021] text-sm shrink-0">
+                <div className="w-10 h-10 bg-[#137c72]/10 rounded-xl flex items-center justify-center font-bold text-[#137c72] text-sm shrink-0">
                   {order.order_number.slice(-3)}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -81,7 +82,7 @@ export default async function AdminDashboard() {
                   </div>
                 </div>
                 <div className="text-left">
-                  <div className="text-sm font-bold text-[#f37021]">{formatEGP(order.total)}</div>
+                  <div className="text-sm font-bold text-[#137c72]">{formatEGP(order.total)}</div>
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${ORDER_STATUS_LABELS[order.status]?.color}`}>
                     {ORDER_STATUS_LABELS[order.status]?.label}
                   </span>
@@ -94,13 +95,13 @@ export default async function AdminDashboard() {
         {/* Low stock */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="font-black text-lg text-slate-900">⚠️ مخزون منخفض</h2>
-            <Link href="/admin/products" className="text-sm text-[#f37021] hover:underline font-semibold">
+            <h2 className="flex items-center gap-2 font-black text-lg text-slate-900"><AlertTriangle size={18} aria-hidden="true" />مخزون منخفض</h2>
+            <Link href="/admin/products" className="text-sm text-[#137c72] hover:underline font-semibold">
               إدارة المنتجات
             </Link>
           </div>
           {lowStock.length === 0 ? (
-            <div className="text-center py-8 text-slate-400 text-sm">✓ جميع المنتجات متوفرة بمخزون كافٍ</div>
+            <div className="flex items-center justify-center gap-2 py-8 text-sm text-slate-400"><CheckCircle2 size={17} aria-hidden="true" />جميع المنتجات متوفرة بمخزون كافٍ</div>
           ) : (
             <div className="space-y-3">
               {lowStock.map((p) => (
@@ -126,7 +127,7 @@ export default async function AdminDashboard() {
         <h2 className="font-black text-lg text-slate-900 mb-4">إجراءات سريعة</h2>
         <div className="flex flex-wrap gap-3">
           {[
-            { href: "/admin/products", label: "+ إضافة منتج جديد", color: "bg-[#f37021] text-white" },
+            { href: "/admin/products", label: "+ إضافة منتج جديد", color: "bg-[#137c72] text-white" },
             { href: "/admin/categories", label: "+ إضافة تصنيف", color: "bg-blue-600 text-white" },
             { href: "/admin/banners", label: "+ إضافة بانر", color: "bg-purple-600 text-white" },
             { href: "/admin/orders?status=PENDING", label: "معالجة الطلبات المعلقة", color: "bg-amber-500 text-white" },

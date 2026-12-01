@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import { Check, CircleX, X } from "lucide-react";
 import { formatEGP, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, PAYMENT_METHOD_LABELS, SHIPPING_METHOD_LABELS } from "@/lib/utils";
 import type { Order } from "@/lib/types";
 
@@ -58,7 +59,7 @@ export default function AdminOrdersPage() {
     <div className="space-y-6">
       {toast && (
         <div className={`fixed top-5 left-1/2 -translate-x-1/2 z-[9999] px-5 py-3 rounded-xl text-white font-bold shadow-xl ${toast.ok ? "bg-emerald-600" : "bg-red-600"}`}>
-          {toast.ok ? "✓" : "✕"} {toast.msg}
+          {toast.ok ? <Check size={16} aria-hidden="true" /> : <CircleX size={16} aria-hidden="true" />} {toast.msg}
         </div>
       )}
 
@@ -68,7 +69,7 @@ export default function AdminOrdersPage() {
           <p className="text-sm text-slate-500">{orders.length} طلب إجمالي</p>
         </div>
         <div className="flex gap-3">
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="px-4 py-2.5 border border-slate-200 rounded-xl text-sm bg-white outline-none focus:border-[#f37021]">
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="px-4 py-2.5 border border-slate-200 rounded-xl text-sm bg-white outline-none focus:border-[#137c72]">
             <option value="">كل الطلبات</option>
             {Object.entries(ORDER_STATUS_LABELS).map(([k, v]) => (
               <option key={k} value={k}>{v.label}</option>
@@ -104,7 +105,7 @@ export default function AdminOrdersPage() {
                       <div className="font-semibold text-slate-700">{o.customer_name}</div>
                       <div className="text-xs text-slate-400">{o.customer_phone}</div>
                     </td>
-                    <td className="px-4 py-3 font-bold text-[#f37021]">{formatEGP(o.total)}</td>
+                    <td className="px-4 py-3 font-bold text-[#137c72]">{formatEGP(o.total)}</td>
                     <td className="px-4 py-3">
                       <span className={`text-xs font-bold px-3 py-1 rounded-full border ${ORDER_STATUS_LABELS[o.status]?.color}`}>
                         {ORDER_STATUS_LABELS[o.status]?.label}
@@ -135,7 +136,7 @@ export default function AdminOrdersPage() {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl my-8">
             <div className="flex items-center justify-between p-6 border-b">
               <h2 className="font-black text-xl">طلب #{selected.order_number}</h2>
-              <button onClick={() => setSelected(null)} className="text-2xl text-slate-500">✕</button>
+              <button onClick={() => setSelected(null)} className="text-slate-500" aria-label="إغلاق تفاصيل الطلب"><X size={21} aria-hidden="true" /></button>
             </div>
             <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
               {/* Customer info */}
@@ -169,13 +170,13 @@ export default function AdminOrdersPage() {
                       <span className="flex-1 font-semibold">{item.product_name}</span>
                       <span className="text-slate-500">{item.quantity}×</span>
                       <span className="font-bold">{formatEGP(item.unit_price)}</span>
-                      <span className="text-[#f37021] font-bold">{formatEGP(item.line_total)}</span>
+                      <span className="text-[#137c72] font-bold">{formatEGP(item.line_total)}</span>
                     </div>
                   ))}
                 </div>
                 <div className="flex justify-between font-black text-base mt-3 pt-3 border-t">
                   <span>الإجمالي</span>
-                  <span className="text-[#f37021]">{formatEGP(selected.total)}</span>
+                  <span className="text-[#137c72]">{formatEGP(selected.total)}</span>
                 </div>
               </div>
 
@@ -188,7 +189,7 @@ export default function AdminOrdersPage() {
                     <select
                       defaultValue={selected.status}
                       id="status-select"
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm outline-none focus:border-[#f37021]"
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm outline-none focus:border-[#137c72]"
                     >
                       {Object.entries(ORDER_STATUS_LABELS).map(([k, v]) => (
                         <option key={k} value={k}>{v.label}</option>
@@ -200,7 +201,7 @@ export default function AdminOrdersPage() {
                     <select
                       defaultValue={selected.payment_status}
                       id="payment-select"
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm outline-none focus:border-[#f37021]"
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm outline-none focus:border-[#137c72]"
                     >
                       {Object.entries(PAYMENT_STATUS_LABELS).map(([k, v]) => (
                         <option key={k} value={k}>{v.label}</option>
@@ -215,7 +216,7 @@ export default function AdminOrdersPage() {
                     const p = (document.getElementById("payment-select") as HTMLSelectElement).value;
                     handleUpdateOrder(selected.id, s, p);
                   }}
-                  className="mt-3 bg-[#f37021] text-white px-6 py-2.5 rounded-xl font-bold hover:bg-[#d45f10] transition-colors disabled:opacity-60"
+                  className="mt-3 bg-[#137c72] text-white px-6 py-2.5 rounded-xl font-bold hover:bg-[#0b5e58] transition-colors disabled:opacity-60"
                 >
                   {updating ? "⏳ جاري الحفظ..." : "حفظ التحديث"}
                 </button>

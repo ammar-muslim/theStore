@@ -1,12 +1,13 @@
+@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap");
 @import "tailwindcss";
 
 :root {
-  --brand: #f37021;
-  --brand-dark: #d45f10;
-  --brand-light: #fff4ed;
-  --text-primary: #0f172a;
+  --brand: #137c72;
+  --brand-dark: #0b5e58;
+  --brand-light: #eaf6f3;
+  --text-primary: #123c3b;
   --text-secondary: #475569;
-  --bg-page: #f8fafc;
+  --bg-page: #f5f8f7;
   --bg-card: #ffffff;
   --border: #e2e8f0;
   --success: #16a34a;
@@ -29,7 +30,7 @@ html {
 }
 
 body {
-  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  font-family: "Tajawal", "Noto Sans Arabic", Tahoma, sans-serif;
   background: var(--bg-page);
   color: var(--text-primary);
   line-height: 1.6;

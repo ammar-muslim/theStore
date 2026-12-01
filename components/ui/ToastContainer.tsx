@@ -1,4 +1,5 @@
 "use client";
+import { Check, CircleX, Info } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 
 export default function ToastContainer() {
@@ -17,9 +18,7 @@ export default function ToastContainer() {
           className={`toast-enter flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl text-sm font-semibold text-white max-w-xs
             ${t.type === "success" ? "bg-emerald-600" : t.type === "error" ? "bg-red-600" : "bg-slate-800"}`}
         >
-          <span className="text-lg">
-            {t.type === "success" ? "✓" : t.type === "error" ? "✕" : "ℹ"}
-          </span>
+          {t.type === "success" ? <Check size={18} aria-hidden="true" /> : t.type === "error" ? <CircleX size={18} aria-hidden="true" /> : <Info size={18} aria-hidden="true" />}
           <span>{t.message}</span>
         </div>
       ))}

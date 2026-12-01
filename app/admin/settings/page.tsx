@@ -123,7 +123,7 @@ export default function AdminSettingsPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             {CHECKBOX_FIELDS.map(([key, label]) => (
               <label key={key} className="flex items-center gap-2 text-sm text-slate-700">
-                <input type="checkbox" checked={Boolean(settings[key])} onChange={(e) => update(key, e.target.checked)} className="accent-[#f37021]" />
+                <input type="checkbox" checked={Boolean(settings[key])} onChange={(e) => update(key, e.target.checked)} className="accent-[#137c72]" />
                 {label}
               </label>
             ))}
@@ -138,12 +138,12 @@ export default function AdminSettingsPage() {
               <button type="button" onClick={() => update("branches", settings.branches.filter((_, itemIndex) => itemIndex !== index))} aria-label={`حذف ${branch}`} className="px-3 text-red-700">حذف</button>
             </div>
           ))}
-          <button type="button" onClick={() => update("branches", [...settings.branches, ""])} className="text-sm font-bold text-[#f37021]">+ إضافة فرع</button>
+          <button type="button" onClick={() => update("branches", [...settings.branches, ""])} className="text-sm font-bold text-[#137c72]">+ إضافة فرع</button>
         </section>
 
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         {saved && <p role="status" className="text-sm text-emerald-700">تم حفظ الإعدادات.</p>}
-        <button disabled={saving} className="rounded-lg bg-[#f37021] px-5 py-3 font-bold text-white disabled:opacity-60">{saving ? "جارٍ الحفظ..." : "حفظ الإعدادات"}</button>
+        <button disabled={saving} className="rounded-lg bg-[#137c72] px-5 py-3 font-bold text-white disabled:opacity-60">{saving ? "جارٍ الحفظ..." : "حفظ الإعدادات"}</button>
       </form>
     </div>
   );

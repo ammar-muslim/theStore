@@ -1,18 +1,21 @@
-"use client";
+﻿"use client";
+import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ChevronDown, Flame, Menu, Search, Settings, ShoppingCart, UserRound, X } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 import { formatEGP } from "@/lib/utils";
 import CartSidebar from "./CartSidebar";
 import type { Category } from "@/lib/types";
+import { STORE_BRAND } from "@/lib/brand";
 
 export default function Header() {
   const { user, loadUser, cartCount, cartTotal, cartOpen, setCartOpen, setMobileMenuOpen, mobileMenuOpen, showToast } = useApp();
   const [categories, setCategories] = useState<Category[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [megaMenu, setMegaMenu] = useState<number | null>(null);
-  const [announcement] = useState("🚀 شحن مجاني للطلبات فوق 5,000 ج.م • الدفع عند الاستلام عبر واتساب • استبدال واسترجاع 14 يومًا");
+  const announcement = "أجهزة الحوسبة والهواتف والصوتيات والأجهزة المنزلية";
   const router = useRouter();
   const megaMenuRef = useRef<HTMLDivElement>(null);
 
@@ -40,7 +43,7 @@ export default function Header() {
   return (
     <>
       {/* Announcement Bar */}
-      <div className="bg-[#0f172a] text-white text-xs py-2 px-4 text-center font-medium hidden sm:block">
+      <div className="bg-[#123c3b] text-white text-xs py-2 px-4 text-center font-medium hidden sm:block">
         {announcement}
       </div>
 
@@ -53,23 +56,23 @@ export default function Header() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="قائمة التنقل"
           >
-            ☰
+            <Menu size={21} strokeWidth={1.8} aria-hidden="true" />
           </button>
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 shrink-0">
-            <div className="bg-[#f37021] text-white font-black text-xl px-3 py-1.5 rounded-xl">
-              2T
+            <div className="inline-flex items-center">
+              <Image src="/images/madar-icon.svg" alt="شعار مدار" width={44} height={44} className="h-11 w-11 rounded-xl" />
             </div>
             <div className="hidden sm:block">
-              <div className="font-black text-lg leading-none text-slate-900">تو تك مصر</div>
-              <div className="text-[10px] text-slate-500 leading-none">2Tech Egypt</div>
+              <div className="font-black text-lg leading-none text-slate-900">{STORE_BRAND.name}</div>
+              <div className="text-[10px] text-slate-500 leading-none">{STORE_BRAND.latinName}</div>
             </div>
           </Link>
 
           {/* Search */}
           <form onSubmit={handleSearch} className="flex-1 max-w-2xl">
-            <div className="flex border-2 border-[#f37021] rounded-xl overflow-hidden">
+            <div className="flex border-2 border-[#137c72] rounded-xl overflow-hidden">
               <input
                 type="search"
                 value={searchQuery}
@@ -80,9 +83,9 @@ export default function Header() {
               />
               <button
                 type="submit"
-                className="bg-[#f37021] text-white px-5 font-bold hover:bg-[#d45f10] transition-colors"
+                className="bg-[#137c72] text-white px-5 font-bold hover:bg-[#0b5e58] transition-colors"
               >
-                🔍
+                <Search size={18} strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
           </form>
@@ -93,15 +96,15 @@ export default function Header() {
             <div className="relative group hidden md:block">
               <Link
                 href={user ? "/account" : "/login"}
-                className="flex flex-col items-center px-3 py-1.5 hover:text-[#f37021] transition-colors text-slate-700"
+                className="flex flex-col items-center px-3 py-1.5 hover:text-[#137c72] transition-colors text-slate-700"
               >
-                <span className="text-xl">👤</span>
+                <UserRound size={20} strokeWidth={1.8} aria-hidden="true" />
                 <span className="text-[11px] font-medium mt-0.5">
                   {user ? user.name.split(" ")[0] : "حسابي"}
                 </span>
               </Link>
               {user && (
-                <div className="absolute top-full left-0 mt-1 bg-white border border-slate-100 rounded-xl shadow-xl w-48 opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all py-2 z-50">
+                <div className="absolute top-full left-0 bg-white border border-slate-100 rounded-xl shadow-xl w-48 opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all py-2 z-50">
                   <Link href="/account" className="block px-4 py-2 hover:bg-slate-50 text-sm">
                     حسابي الشخصي
                   </Link>
@@ -109,7 +112,7 @@ export default function Header() {
                     طلباتي
                   </Link>
                   {user.role === "ADMIN" && (
-                    <Link href="/admin" className="block px-4 py-2 hover:bg-slate-50 text-sm text-[#f37021] font-semibold">
+                    <Link href="/admin" className="block px-4 py-2 hover:bg-slate-50 text-sm text-[#137c72] font-semibold">
                       لوحة الإدارة
                     </Link>
                   )}
@@ -127,12 +130,12 @@ export default function Header() {
             {/* Cart */}
             <button
               onClick={() => setCartOpen(true)}
-              className="relative flex flex-col items-center px-3 py-1.5 hover:text-[#f37021] transition-colors text-slate-700"
+              className="relative flex flex-col items-center px-3 py-1.5 hover:text-[#137c72] transition-colors text-slate-700"
               aria-label={`السلة - ${cartCount} منتج`}
             >
-              <span className="text-xl">🛒</span>
+              <ShoppingCart size={20} strokeWidth={1.8} aria-hidden="true" />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -left-1 bg-[#f37021] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -left-1 bg-[#137c72] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
                   {cartCount}
                 </span>
               )}
@@ -152,7 +155,7 @@ export default function Header() {
                   href="/products?deals=1"
                   className="flex items-center gap-1 px-4 py-3 text-sm font-bold text-red-600 hover:bg-red-50 transition-colors"
                 >
-                  🔥 أحدث العروض
+                  <Flame size={16} aria-hidden="true" /> أحدث العروض
                 </Link>
               </li>
               {categories.map((cat) => (
@@ -165,11 +168,11 @@ export default function Header() {
                   <Link
                     href={`/category/${cat.slug}`}
                     className={`flex items-center gap-1 px-4 py-3 text-sm font-semibold transition-colors whitespace-nowrap
-                      ${megaMenu === cat.id ? "text-[#f37021] bg-orange-50" : "text-slate-700 hover:text-[#f37021] hover:bg-orange-50"}`}
+                      ${megaMenu === cat.id ? "text-[#137c72] bg-emerald-50" : "text-slate-700 hover:text-[#137c72] hover:bg-emerald-50"}`}
                   >
                     {cat.name}
                     {cat.children && cat.children.length > 0 && (
-                      <span className="text-[10px] text-slate-400">▾</span>
+                      <ChevronDown size={14} className="text-slate-400" aria-hidden="true" />
                     )}
                   </Link>
 
@@ -180,7 +183,7 @@ export default function Header() {
                         <Link
                           key={sub.id}
                           href={`/category/${sub.slug}`}
-                          className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-orange-50 text-sm text-slate-700 hover:text-[#f37021] transition-colors"
+                          className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-emerald-50 text-sm text-slate-700 hover:text-[#137c72] transition-colors"
                         >
                           <span>{sub.name}</span>
                           {sub.product_count !== undefined && sub.product_count > 0 && (
@@ -193,7 +196,7 @@ export default function Header() {
                       <div className="mt-2 pt-2 border-t border-slate-100">
                         <Link
                           href={`/category/${cat.slug}`}
-                          className="text-sm text-[#f37021] font-semibold hover:underline"
+                          className="text-sm text-[#137c72] font-semibold hover:underline"
                         >
                           عرض كل {cat.name} ←
                         </Link>
@@ -204,7 +207,6 @@ export default function Header() {
               ))}
               <li className="mr-auto">
                 <div className="flex items-center gap-2 px-4 py-3 text-sm text-slate-600">
-                  <span className="text-green-600 font-bold">📞 16420</span>
                 </div>
               </li>
             </ul>
@@ -222,11 +224,11 @@ export default function Header() {
           <div className="absolute top-0 right-0 h-full w-80 bg-white shadow-2xl overflow-y-auto">
             <div className="flex items-center justify-between p-4 border-b">
               <span className="font-bold text-lg">القائمة الرئيسية</span>
-              <button onClick={() => setMobileMenuOpen(false)} className="text-2xl text-slate-500">✕</button>
+              <button onClick={() => setMobileMenuOpen(false)} className="text-slate-500" aria-label="إغلاق القائمة"><X size={21} aria-hidden="true" /></button>
             </div>
             <nav className="p-4">
-              <Link href="/" className="block py-2 font-semibold text-[#f37021]" onClick={() => setMobileMenuOpen(false)}>الرئيسية</Link>
-              <Link href="/products?deals=1" className="block py-2 font-semibold text-red-600" onClick={() => setMobileMenuOpen(false)}>🔥 أحدث العروض</Link>
+              <Link href="/" className="block py-2 font-semibold text-[#137c72]" onClick={() => setMobileMenuOpen(false)}>الرئيسية</Link>
+              <Link href="/products?deals=1" className="flex items-center gap-2 py-2 font-semibold text-red-600" onClick={() => setMobileMenuOpen(false)}><Flame size={16} aria-hidden="true" />أحدث العروض</Link>
               {categories.map((cat) => (
                 <div key={cat.id}>
                   <Link
@@ -251,17 +253,17 @@ export default function Header() {
               <div className="mt-4 pt-4 border-t">
                 {user ? (
                   <>
-                    <Link href="/account" className="block py-2 text-slate-700" onClick={() => setMobileMenuOpen(false)}>👤 حسابي</Link>
-                    <Link href="/account/orders" className="block py-2 text-slate-700" onClick={() => setMobileMenuOpen(false)}>📦 طلباتي</Link>
+                    <Link href="/account" className="flex items-center gap-2 py-2 text-slate-700" onClick={() => setMobileMenuOpen(false)}><UserRound size={17} aria-hidden="true" />حسابي</Link>
+                    <Link href="/account/orders" className="flex items-center gap-2 py-2 text-slate-700" onClick={() => setMobileMenuOpen(false)}><ShoppingCart size={17} aria-hidden="true" />طلباتي</Link>
                     {user.role === "ADMIN" && (
-                      <Link href="/admin" className="block py-2 text-[#f37021] font-bold" onClick={() => setMobileMenuOpen(false)}>⚙️ لوحة الإدارة</Link>
+                      <Link href="/admin" className="flex items-center gap-2 py-2 font-bold text-[#137c72]" onClick={() => setMobileMenuOpen(false)}><Settings size={17} aria-hidden="true" />لوحة الإدارة</Link>
                     )}
                     <button onClick={() => { handleLogout(); setMobileMenuOpen(false); }} className="block py-2 text-red-600 w-full text-right">تسجيل الخروج</button>
                   </>
                 ) : (
                   <>
                     <Link href="/login" className="block py-2 text-slate-700" onClick={() => setMobileMenuOpen(false)}>تسجيل الدخول</Link>
-                    <Link href="/register" className="block py-2 text-[#f37021] font-bold" onClick={() => setMobileMenuOpen(false)}>إنشاء حساب جديد</Link>
+                    <Link href="/register" className="block py-2 text-[#137c72] font-bold" onClick={() => setMobileMenuOpen(false)}>إنشاء حساب جديد</Link>
                   </>
                 )}
               </div>
@@ -275,3 +277,6 @@ export default function Header() {
     </>
   );
 }
+
+
+
