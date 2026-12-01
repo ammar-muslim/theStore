@@ -3,8 +3,6 @@
 export function seedDemoData(db: DatabaseSync): void {
   const marker = db.prepare("SELECT value FROM store_settings WHERE key = 'demo_data_seeded'").get() as { value: string } | undefined;
   if (marker?.value === "true") return;
-
-  const products = db.prepare("SELECT id, name, sku, price, images_json FROM products WHERE slug = ?").all as unknown as never;
   const productBySlug = new Map<string, { id: number; name: string; sku: string; price: number; image: string | null }>();
   const getProduct = db.prepare("SELECT id, name, sku, price, images_json FROM products WHERE slug = ?");
   const slugs = [
@@ -40,7 +38,7 @@ export function seedDemoData(db: DatabaseSync): void {
       userIds.set(customer[1], id);
     }
 
-    const orders = [
+    const orders: Array<{ no: string; email: string; name: string; phone: string; gov: string; city: string; address: string; status: string; payment: string; method: string; items: Array<[string, number]> }> = [
       { no:"MD-DEMO-2601-1001", email:"sara.mahmoud@example.test", name:"سارة محمود", phone:"01000001001", gov:"الدقهلية", city:"المنصورة", address:"حي الجامعة - عنوان تجريبي", status:"DELIVERED", payment:"PAID", method:"COD", items:[["dell-inspiron-15-3530-i5",1]] },
       { no:"MD-DEMO-2601-1002", email:"karim.tarek@example.test", name:"كريم طارق", phone:"01000001002", gov:"القاهرة", city:"مدينة نصر", address:"شارع عباس العقاد - عنوان تجريبي", status:"SHIPPED", payment:"PENDING", method:"COD", items:[["sony-playstation-5-slim-disc-1tb",1],["sony-wh-1000xm5-anc-black",1]] },
       { no:"MD-DEMO-2601-1003", email:"mariam.ahmed@example.test", name:"مريم أحمد", phone:"01000001003", gov:"الغربية", city:"طنطا", address:"شارع البحر - عنوان تجريبي", status:"PROCESSING", payment:"PENDING", method:"COD", items:[["iphone-16-pro-max-256gb-desert",1]] },
@@ -63,7 +61,7 @@ export function seedDemoData(db: DatabaseSync): void {
       for (const line of lines) insertItem.run(orderId,line.p!.id,line.p!.name,line.p!.sku,line.p!.image,line.p!.price,line.qty,line.p!.price*line.qty);
     }
 
-    const reviews = [
+    const reviews: Array<[string, string, number, string]> = [
       ["dell-inspiron-15-3530-i5","سارة محمود",5,"جهاز مناسب جدًا للشغل والدراسة، والتصفح سريع."],
       ["lenovo-loq-15irx9-i7-rtx4060","يوسف إبراهيم",5,"أداء ممتاز في الألعاب والبرامج الثقيلة."],
       ["lenovo-loq-15irx9-i7-rtx4060","كريم طارق",4,"الجهاز قوي والشاشة سلسة جدًا."],
@@ -100,4 +98,7 @@ export function seedDemoData(db: DatabaseSync): void {
     throw error;
   }
 }
+
+
+
 
