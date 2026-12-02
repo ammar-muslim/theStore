@@ -14,6 +14,9 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   try {
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+      return NextResponse.json({ error: "تعديل بيانات الحساب غير متاح في نسخة العرض التجريبية" }, { status: 403 });
+    }
     const user = await requireUser();
     const body = await req.json();
     const name = String(body.name || user.name).trim();
