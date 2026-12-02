@@ -46,15 +46,19 @@ function verifySignedToken(cookieValue: string): string | null {
 }
 
 export async function createSession(userId: number): Promise<void> {
-  const db = getDb();
-  const sessionId = crypto.randomBytes(24).toString("hex");
-  const expiresAt = new Date(
-    Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000
-  ).toISOString();
-
-  db.prepare(
-    `INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)`
-  ).run(sessionId, userId, expiresAt);
+  const demoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+  const sessionId = demoMode
+    ? `demo-admin:${userId}`
+    : crypto.randomBytes(24).toString("hex");
+  if (!demoMode) {
+    const db = await getDb();
+    const expiresAt = new Date(
+      Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000
+    ).toISOString();
+    await db.prepare(
+      `INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)`
+    ).run(sessionId, userId, expiresAt);
+  }
 
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, signToken(sessionId), {
@@ -71,9 +75,9 @@ export async function destroySession(): Promise<void> {
   const raw = cookieStore.get(SESSION_COOKIE)?.value;
   if (raw) {
     const sessionId = verifySignedToken(raw);
-    if (sessionId) {
-      const db = getDb();
-      db.prepare(`DELETE FROM sessions WHERE id = ?`).run(sessionId);
+    if (sessionId && process.env.NEXT_PUBLIC_DEMO_MODE !== "true") {
+      const db = await getDb();
+      await db.prepare(`DELETE FROM sessions WHERE id = ?`).run(sessionId);
     }
   }
   cookieStore.delete(SESSION_COOKIE);
@@ -87,22 +91,26 @@ export async function getCurrentUser(): Promise<User | null> {
   const sessionId = verifySignedToken(raw);
   if (!sessionId) return null;
 
-  const db = getDb();
-  const row = db
-    .prepare(
-      `SELECT u.id, u.name, u.email, u.phone, u.role, u.city, u.address, u.created_at, s.expires_at
-       FROM sessions s
-       JOIN users u ON u.id = s.user_id
-       WHERE s.id = ?`
-    )
-    .get(sessionId) as
-    | (Record<string, unknown> & { expires_at: string })
-    | undefined;
+  const db = await getDb();
+  const demoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+  if (demoMode && !sessionId.startsWith("demo-admin:")) return null;
+  const userId = demoMode ? Number(sessionId.slice("demo-admin:".length)) : null;
+  const row = demoMode
+    ? await db.prepare(
+        `SELECT id, name, email, phone, role, city, address, created_at
+         FROM users WHERE id = ? AND role = 'ADMIN'`
+      ).get(userId) as Record<string, unknown> | undefined
+    : await db.prepare(
+        `SELECT u.id, u.name, u.email, u.phone, u.role, u.city, u.address, u.created_at, s.expires_at
+         FROM sessions s
+         JOIN users u ON u.id = s.user_id
+         WHERE s.id = ?`
+      ).get(sessionId) as (Record<string, unknown> & { expires_at: string }) | undefined;
 
   if (!row) return null;
 
-  if (new Date(row.expires_at).getTime() <= Date.now()) {
-    db.prepare(`DELETE FROM sessions WHERE id = ?`).run(sessionId);
+  if (!demoMode && new Date(String(row.expires_at)).getTime() <= Date.now()) {
+    await db.prepare(`DELETE FROM sessions WHERE id = ?`).run(sessionId);
     return null;
   }
 

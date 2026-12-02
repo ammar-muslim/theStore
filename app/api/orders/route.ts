@@ -9,7 +9,7 @@ import type { PaymentMethod, ShippingMethod } from "@/lib/types";
 export async function GET() {
   try {
     const user = await requireUser();
-    const orders = getUserOrders(user.id);
+    const orders = await getUserOrders(user.id);
     return NextResponse.json({ orders });
   } catch (err) {
     return handleApiError(err);
@@ -32,6 +32,25 @@ export async function POST(req: NextRequest) {
     const pickupBranch = body.pickup_branch ? String(body.pickup_branch).trim() : null;
     const paymentMethod = String(body.payment_method || "COD") as PaymentMethod;
     const itemsInput = Array.isArray(body.items) ? body.items : [];
+
+    // Portfolio checkout: calculate against the seeded catalog, but never save personal data, decrement stock, or create a real order.
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+      if (itemsInput.length === 0) return NextResponse.json({ error: "سلة المشتريات فارغة" }, { status: 400 });
+      const db = await getDb();
+      let subtotal = 0;
+      for (const rawItem of itemsInput) {
+        const productId = Number(rawItem.productId);
+        const quantity = Number(rawItem.quantity);
+        if (!Number.isInteger(productId) || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) return NextResponse.json({ error: "بيانات المنتجات في السلة غير صالحة" }, { status: 400 });
+        const product = await db.prepare("SELECT price, stock, is_active FROM products WHERE id = ?").get(productId) as { price: number; stock: number; is_active: number } | undefined;
+        if (!product || !product.is_active || Number(product.stock) < quantity) return NextResponse.json({ error: "أحد المنتجات غير متاح بالكمية المطلوبة" }, { status: 400 });
+        subtotal += Number(product.price) * quantity;
+      }
+      const settings = await getStoreSettings();
+      const shippingFee = shippingMethod === "STORE_PICKUP" || subtotal >= settings.free_shipping_threshold ? 0 : settings.shipping_fee;
+      const orderNumber = "DEMO-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 8999);
+      return NextResponse.json({ order: { id: 0, order_number: orderNumber, status: "DEMO", payment_status: "NOT_CHARGED", subtotal, shipping_fee: shippingFee, discount_amount: 0, total: subtotal + shippingFee }, demo: true }, { status: 201 });
+    }
 
     if (!customerName || customerName.length < 2) {
       return NextResponse.json({ error: "يرجى إدخال الاسم الكامل" }, { status: 400 });
@@ -67,8 +86,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "القسائم غير مفعّلة لهذا المتجر حاليًا" }, { status: 400 });
     }
 
-    const db = getDb();
-    const settings = getStoreSettings();
+    const db = await getDb();
+    const settings = await getStoreSettings();
     if (paymentMethod === "COD" && !settings.enable_cod) {
       return NextResponse.json({ error: "الدفع عند الاستلام غير متاح حاليًا" }, { status: 400 });
     }
@@ -79,7 +98,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "فرع الاستلام غير متاح" }, { status: 400 });
     }
 
-    db.exec("BEGIN IMMEDIATE");
+    await db.exec("BEGIN IMMEDIATE");
     try {
       let subtotal = 0;
       const verifiedItems: Array<{
@@ -99,7 +118,7 @@ export async function POST(req: NextRequest) {
           throw new Error("VALIDATION:بيانات المنتجات في السلة غير صالحة");
         }
 
-        const prod = db
+        const prod = await db
           .prepare(
             `SELECT id, name, sku, price, stock, images_json, is_active FROM products WHERE id = ?`
           )
@@ -128,7 +147,7 @@ export async function POST(req: NextRequest) {
           lineTotal,
         });
 
-        db.prepare(`UPDATE products SET stock = stock - ? WHERE id = ?`).run(
+        await db.prepare(`UPDATE products SET stock = stock - ? WHERE id = ?`).run(
           quantity,
           productId
         );
@@ -149,7 +168,7 @@ export async function POST(req: NextRequest) {
         1000 + Math.random() * 9000
       )}`;
 
-      const orderRes = db
+      const orderRes = await db
         .prepare(
           `INSERT INTO orders (
             order_number, user_id, customer_name, customer_email, customer_phone,
@@ -189,7 +208,7 @@ export async function POST(req: NextRequest) {
       );
 
       for (const item of verifiedItems) {
-        insertItem.run(
+        await insertItem.run(
           orderId,
           item.productId,
           item.name,
@@ -201,7 +220,7 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      db.exec("COMMIT");
+      await db.exec("COMMIT");
 
       return NextResponse.json(
         {
@@ -219,7 +238,7 @@ export async function POST(req: NextRequest) {
         { status: 201 }
       );
     } catch (innerErr) {
-      db.exec("ROLLBACK");
+      await db.exec("ROLLBACK");
       if (innerErr instanceof Error && innerErr.message.startsWith("VALIDATION:")) {
         return NextResponse.json(
           { error: innerErr.message.replace("VALIDATION:", "") },

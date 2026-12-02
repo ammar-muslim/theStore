@@ -5,7 +5,7 @@ import { handleApiError } from "@/lib/api-utils";
 export async function GET(req: NextRequest) {
   try {
     const sp = req.nextUrl.searchParams;
-    const result = queryProducts({
+    const result = await queryProducts({
       search: sp.get("q") || undefined,
       categorySlug: sp.get("category") || undefined,
       brand: sp.get("brand") || undefined,

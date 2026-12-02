@@ -73,10 +73,10 @@ function mapBanner(row: Record<string, unknown>): Banner {
   };
 }
 
-export function getCategoryTree(includeInactive = false): Category[] {
-  const db = getDb();
+export async function getCategoryTree(includeInactive = false): Promise<Category[]> {
+  const db = await getDb();
   const where = includeInactive ? "" : "WHERE c.is_active = 1";
-  const rows = db
+  const rows = await db
     .prepare(
       `SELECT c.*,
         (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1) AS product_count
@@ -104,10 +104,10 @@ export function getCategoryTree(includeInactive = false): Category[] {
   return roots;
 }
 
-export function getAllCategoriesFlat(includeInactive = false): Category[] {
-  const db = getDb();
+export async function getAllCategoriesFlat(includeInactive = false): Promise<Category[]> {
+  const db = await getDb();
   const where = includeInactive ? "" : "WHERE c.is_active = 1";
-  const rows = db
+  const rows = await db
     .prepare(
       `SELECT c.*,
         (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id) AS product_count
@@ -119,9 +119,9 @@ export function getAllCategoriesFlat(includeInactive = false): Category[] {
   return rows.map(mapCategory);
 }
 
-export function getCategoryBySlug(slug: string): Category | null {
-  const db = getDb();
-  const row = db
+export async function getCategoryBySlug(slug: string): Promise<Category | null> {
+  const db = await getDb();
+  const row = await db
     .prepare(`SELECT * FROM categories WHERE slug = ? AND is_active = 1`)
     .get(slug);
   return row ? mapCategory(row) : null;
@@ -143,12 +143,12 @@ export interface ProductQueryOptions {
   includeInactive?: boolean;
 }
 
-export function queryProducts(opts: ProductQueryOptions = {}): {
+export async function queryProducts(opts: ProductQueryOptions = {}): Promise<{
   products: Product[];
   total: number;
   brands: string[];
-} {
-  const db = getDb();
+}> {
+  const db = await getDb();
   const conditions: string[] = [];
   const params: unknown[] = [];
 
@@ -165,11 +165,11 @@ export function queryProducts(opts: ProductQueryOptions = {}): {
   }
 
   if (opts.categorySlug) {
-    const cat = db
+    const cat = await db
       .prepare(`SELECT id FROM categories WHERE slug = ?`)
       .get(opts.categorySlug) as { id: number } | undefined;
     if (cat) {
-      const subRows = db
+      const subRows = await db
         .prepare(`SELECT id FROM categories WHERE parent_id = ?`)
         .all(cat.id) as Array<{ id: number }>;
       const ids = [cat.id, ...subRows.map((r) => Number(r.id))];
@@ -221,7 +221,7 @@ export function queryProducts(opts: ProductQueryOptions = {}): {
       orderSql = "ORDER BY p.is_featured DESC, p.id DESC";
   }
 
-  const countRow = db
+  const countRow = await db
     .prepare(
       `SELECT COUNT(*) AS cnt FROM products p LEFT JOIN categories c ON c.id = p.category_id ${whereSql}`
     )
@@ -230,7 +230,7 @@ export function queryProducts(opts: ProductQueryOptions = {}): {
   const limit = opts.limit ?? 24;
   const offset = opts.offset ?? 0;
 
-  const rows = db
+  const rows = await db
     .prepare(
       `SELECT p.*, c.name AS category_name, c.slug AS category_slug
        FROM products p
@@ -241,7 +241,7 @@ export function queryProducts(opts: ProductQueryOptions = {}): {
     )
     .all(...params, limit, offset);
 
-  const brandRows = db
+  const brandRows = await db
     .prepare(`SELECT DISTINCT brand FROM products WHERE is_active = 1 ORDER BY brand ASC`)
     .all() as Array<{ brand: string }>;
 
@@ -252,9 +252,9 @@ export function queryProducts(opts: ProductQueryOptions = {}): {
   };
 }
 
-export function getProductBySlug(slug: string): Product | null {
-  const db = getDb();
-  const row = db
+export async function getProductBySlug(slug: string): Promise<Product | null> {
+  const db = await getDb();
+  const row = await db
     .prepare(
       `SELECT p.*, c.name AS category_name, c.slug AS category_slug
        FROM products p
@@ -265,9 +265,9 @@ export function getProductBySlug(slug: string): Product | null {
   return row ? mapProduct(row) : null;
 }
 
-export function getRelatedProducts(product: Product, limit = 4): Product[] {
-  const db = getDb();
-  const rows = db
+export async function getRelatedProducts(product: Product, limit = 4): Promise<Product[]> {
+  const db = await getDb();
+  const rows = await db
     .prepare(
       `SELECT p.*, c.name AS category_name, c.slug AS category_slug
        FROM products p
@@ -280,9 +280,9 @@ export function getRelatedProducts(product: Product, limit = 4): Product[] {
   return rows.map(mapProduct);
 }
 
-export function getProductReviews(productId: number): Review[] {
-  const db = getDb();
-  const rows = db
+export async function getProductReviews(productId: number): Promise<Review[]> {
+  const db = await getDb();
+  const rows = await db
     .prepare(
       `SELECT * FROM reviews WHERE product_id = ? ORDER BY created_at DESC, id DESC`
     )
@@ -298,26 +298,26 @@ export function getProductReviews(productId: number): Review[] {
   }));
 }
 
-export function getActiveBanners(position?: Banner["position"]): Banner[] {
-  const db = getDb();
+export async function getActiveBanners(position?: Banner["position"]): Promise<Banner[]> {
+  const db = await getDb();
   const sql = position
     ? `SELECT * FROM banners WHERE is_active = 1 AND position = ? ORDER BY sort_order ASC, id ASC`
     : `SELECT * FROM banners WHERE is_active = 1 ORDER BY sort_order ASC, id ASC`;
-  const rows = position ? db.prepare(sql).all(position) : db.prepare(sql).all();
+  const rows = position ? await db.prepare(sql).all(position) : await db.prepare(sql).all();
   return rows.map(mapBanner);
 }
 
-export function getAllBanners(): Banner[] {
-  const db = getDb();
-  const rows = db
+export async function getAllBanners(): Promise<Banner[]> {
+  const db = await getDb();
+  const rows = await db
     .prepare(`SELECT * FROM banners ORDER BY position ASC, sort_order ASC, id ASC`)
     .all();
   return rows.map(mapBanner);
 }
 
-export function getStoreSettings(): StoreSettings {
-  const db = getDb();
-  const rows = db.prepare(`SELECT key, value FROM store_settings`).all() as Array<{
+export async function getStoreSettings(): Promise<StoreSettings> {
+  const db = await getDb();
+  const rows = await db.prepare(`SELECT key, value FROM store_settings`).all() as Array<{
     key: string;
     value: string;
   }>;
@@ -344,11 +344,11 @@ export function getStoreSettings(): StoreSettings {
   };
 }
 
-function attachOrderItems(orders: Order[]): Order[] {
+async function attachOrderItems(orders: Order[]): Promise<Order[]> {
   if (orders.length === 0) return orders;
-  const db = getDb();
+  const db = await getDb();
   const placeholders = orders.map(() => "?").join(",");
-  const itemRows = db
+  const itemRows = await db
     .prepare(`SELECT * FROM order_items WHERE order_id IN (${placeholders}) ORDER BY id ASC`)
     .all(...orders.map((o) => o.id));
 
@@ -398,17 +398,17 @@ function mapOrder(r: Record<string, unknown>): Order {
   };
 }
 
-export function getUserOrders(userId: number): Order[] {
-  const db = getDb();
-  const rows = db
+export async function getUserOrders(userId: number): Promise<Order[]> {
+  const db = await getDb();
+  const rows = await db
     .prepare(`SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC, id DESC`)
     .all(userId);
   return attachOrderItems(rows.map(mapOrder));
 }
 
-export function getAllOrders(): Order[] {
-  const db = getDb();
-  const rows = db
+export async function getAllOrders(): Promise<Order[]> {
+  const db = await getDb();
+  const rows = await db
     .prepare(`SELECT * FROM orders ORDER BY created_at DESC, id DESC`)
     .all();
   return attachOrderItems(rows.map(mapOrder));

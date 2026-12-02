@@ -10,12 +10,12 @@ export async function GET(
 ) {
   try {
     const { slug } = await context.params;
-    const product = getProductBySlug(decodeURIComponent(slug));
+    const product = await getProductBySlug(decodeURIComponent(slug));
     if (!product) {
       return NextResponse.json({ error: "المنتج غير موجود" }, { status: 404 });
     }
-    const reviews = getProductReviews(product.id);
-    const related = getRelatedProducts(product, 4);
+    const reviews = await getProductReviews(product.id);
+    const related = await getRelatedProducts(product, 4);
     return NextResponse.json({ product, reviews, related });
   } catch (err) {
     return handleApiError(err);
@@ -28,7 +28,7 @@ export async function POST(
 ) {
   try {
     const { slug } = await context.params;
-    const product = getProductBySlug(decodeURIComponent(slug));
+    const product = await getProductBySlug(decodeURIComponent(slug));
     if (!product) {
       return NextResponse.json({ error: "المنتج غير موجود" }, { status: 404 });
     }
@@ -49,23 +49,23 @@ export async function POST(
       return NextResponse.json({ error: "يرجى كتابة تعليق لا يقل عن 5 أحرف" }, { status: 400 });
     }
 
-    const db = getDb();
-    db.prepare(
+    const db = await getDb();
+    await db.prepare(
       `INSERT INTO reviews (product_id, user_id, author_name, rating, comment)
        VALUES (?, ?, ?, ?, ?)`
     ).run(product.id, user?.id ?? null, authorName, rating, comment);
 
-    const agg = db
+    const agg = await db
       .prepare(
         `SELECT COUNT(*) AS cnt, AVG(rating) AS avg_rating FROM reviews WHERE product_id = ?`
       )
       .get(product.id) as { cnt: number; avg_rating: number };
 
-    db.prepare(
+    await db.prepare(
       `UPDATE products SET rating = ?, review_count = ? WHERE id = ?`
     ).run(Math.round(Number(agg.avg_rating) * 10) / 10, Number(agg.cnt), product.id);
 
-    const reviews = getProductReviews(product.id);
+    const reviews = await getProductReviews(product.id);
     return NextResponse.json({ reviews }, { status: 201 });
   } catch (err) {
     return handleApiError(err);

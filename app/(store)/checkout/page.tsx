@@ -7,6 +7,8 @@ import { formatEGP, EGYPT_GOVERNORATES } from "@/lib/utils";
 import type { StoreSettings } from "@/lib/types";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 
+const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+
 export default function CheckoutPage() {
   const { cart, cartTotal, clearCart } = useApp();
   const [storeSettings, setStoreSettings] = useState<Pick<StoreSettings, "shipping_fee" | "free_shipping_threshold" | "enable_home_delivery" | "enable_store_pickup" | "branches">>({
@@ -27,19 +29,20 @@ export default function CheckoutPage() {
   }, []);
 
   const [form, setForm] = useState({
-    customer_name: "",
-    customer_email: "",
-    customer_phone: "",
+    customer_name: DEMO_MODE ? "زائر تجريبي" : "",
+    customer_email: DEMO_MODE ? "demo@example.test" : "",
+    customer_phone: DEMO_MODE ? "01000000000" : "",
     governorate: "القاهرة",
-    city: "",
-    address: "",
-    notes: "",
+    city: DEMO_MODE ? "مدينة تجريبية" : "",
+    address: DEMO_MODE ? "عنوان تجريبي - لا يوجد توصيل" : "",
+    notes: DEMO_MODE ? "طلب تجريبي لعرض وظائف المتجر" : "",
     shipping_method: "HOME_DELIVERY" as "HOME_DELIVERY" | "STORE_PICKUP",
     pickup_branch: "",
   });
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [demoOrderNumber, setDemoOrderNumber] = useState("");
 
   const shippingFee = form.shipping_method === "STORE_PICKUP" || cartTotal >= storeSettings.free_shipping_threshold
     ? 0
@@ -51,7 +54,7 @@ export default function CheckoutPage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (submitting || cart.length === 0) return;
-    if (!buildWhatsAppLink("")) {
+    if (!DEMO_MODE && !buildWhatsAppLink("")) {
       setSubmitError("لم يضف المتجر رقم واتساب للتأكيد بعد. يرجى التواصل مع إدارة المتجر.");
       return;
     }
@@ -72,6 +75,14 @@ export default function CheckoutPage() {
       if (!res.ok) throw new Error(data.error || "تعذر تسجيل الطلب");
 
       const order = data.order;
+      if (DEMO_MODE) {
+        window.localStorage.removeItem("madar_cart");
+        clearCart();
+        setDemoOrderNumber(order.order_number);
+        setSubmitting(false);
+        return;
+      }
+
       const itemLines = cart.map(
         (item, index) =>
           `${index + 1}. ${item.name} — ${item.quantity} × ${formatEGP(item.price)} = ${formatEGP(item.price * item.quantity)}`
@@ -114,6 +125,20 @@ export default function CheckoutPage() {
     }
   };
 
+  if (demoOrderNumber) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-24 text-center">
+        <CircleCheck size={56} className="mx-auto mb-6 text-emerald-600" aria-hidden="true" />
+        <h1 className="text-2xl font-black text-slate-900 mb-3">تمت محاكاة الطلب بنجاح</h1>
+        <p className="text-slate-600 mb-3">هذه نسخة للعرض فقط. لم يتم إنشاء طلب حقيقي أو حفظ بيانات أو تحصيل أي أموال.</p>
+        <p className="text-sm text-slate-500 mb-8">رقم المحاكاة: <span className="font-bold text-slate-800" dir="ltr">{demoOrderNumber}</span></p>
+        <Link href="/products" className="inline-flex bg-[#137c72] text-white px-8 py-3 rounded-xl font-bold hover:bg-[#0b5e58] transition-colors">
+          العودة إلى المتجر
+        </Link>
+      </div>
+    );
+  }
+
   if (cart.length === 0) {
     return (
       <div className="max-w-lg mx-auto px-4 py-24 text-center">
@@ -129,7 +154,12 @@ export default function CheckoutPage() {
 
   return (
     <div className="max-w-[1100px] mx-auto px-4 py-8">
-      <h1 className="text-2xl font-black text-slate-900 mb-8">إتمام الطلب</h1>
+      <h1 className="text-2xl font-black text-slate-900 mb-3">إتمام الطلب</h1>
+      {DEMO_MODE && (
+        <p className="mb-8 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          وضع العرض التجريبي: يمكنك تجربة خطوات الطلب دون شراء أو دفع أو حفظ بيانات شخصية أو إرسالها إلى أي جهة.
+        </p>
+      )}
 
       <form onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -143,6 +173,7 @@ export default function CheckoutPage() {
                   <label className="text-sm font-semibold text-slate-700 mb-1 block">الاسم الكامل *</label>
                   <input
                     required
+                    readOnly={DEMO_MODE}
                     minLength={2}
                     type="text"
                     value={form.customer_name}
@@ -155,6 +186,7 @@ export default function CheckoutPage() {
                   <label className="text-sm font-semibold text-slate-700 mb-1 block">رقم الموبايل *</label>
                   <input
                     required
+                    readOnly={DEMO_MODE}
                     type="tel"
                     pattern="01[0-2,5][0-9]{8}"
                     title="أدخل رقم موبايل مصري صحيحًا مثل 01012345678"
@@ -169,6 +201,7 @@ export default function CheckoutPage() {
                   <label className="text-sm font-semibold text-slate-700 mb-1 block">البريد الإلكتروني *</label>
                   <input
                     required
+                    readOnly={DEMO_MODE}
                     type="email"
                     value={form.customer_email}
                     onChange={(e) => set("customer_email", e.target.value)}
@@ -239,6 +272,7 @@ export default function CheckoutPage() {
                     <label className="text-sm font-semibold text-slate-700 mb-1 block">العنوان بالتفصيل *</label>
                     <textarea
                       required
+                      readOnly={DEMO_MODE}
                       value={form.address}
                       onChange={(e) => set("address", e.target.value)}
                       className="w-full px-4 py-3 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm resize-none h-20"
@@ -264,6 +298,7 @@ export default function CheckoutPage() {
               <div>
                 <label className="text-sm font-semibold text-slate-700 mb-1 block">ملاحظات إضافية (اختياري)</label>
                 <textarea
+                  readOnly={DEMO_MODE}
                   value={form.notes}
                   onChange={(e) => set("notes", e.target.value)}
                   className="w-full px-4 py-3 border border-slate-200 rounded-xl outline-none focus:border-[#137c72] text-sm resize-none h-16"
@@ -276,8 +311,8 @@ export default function CheckoutPage() {
             <div className="bg-white rounded-2xl border border-slate-100 p-6 space-y-4">
               <h2 className="flex items-center gap-2 font-black text-lg text-slate-900"><CreditCard size={19} aria-hidden="true" />طريقة الدفع</h2>
               <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-800">
-                <p className="font-bold">الدفع نقدًا عند الاستلام</p>
-                <p className="mt-1">سيتم إرسال تفاصيل طلبك إلى واتساب لمراجعته وتأكيده.</p>
+                <p className="font-bold">{DEMO_MODE ? "محاكاة إتمام الطلب" : "الدفع نقدًا عند الاستلام"}</p>
+                <p className="mt-1">{DEMO_MODE ? "لا توجد عملية دفع أو شراء فعلية في نسخة العرض." : "سيتم إرسال تفاصيل طلبك إلى واتساب لمراجعته وتأكيده."}</p>
               </div>
             </div>
           </div>
@@ -325,7 +360,7 @@ export default function CheckoutPage() {
                 className="w-full bg-[#137c72] hover:bg-[#0b5e58] text-white py-4 rounded-xl font-black text-base transition-all shadow-lg disabled:opacity-60"
                 style={{ backgroundColor: "#137c72", color: "#ffffff" }}
               >
-                {submitting ? <span className="inline-flex items-center justify-center gap-2"><LoaderCircle size={17} className="animate-spin" aria-hidden="true" />جاري تسجيل الطلب...</span> : <span className="inline-flex items-center justify-center gap-2"><MessageCircle size={17} aria-hidden="true" />إرسال الطلب عبر واتساب</span>}
+                {submitting ? <span className="inline-flex items-center justify-center gap-2"><LoaderCircle size={17} className="animate-spin" aria-hidden="true" />جاري تسجيل الطلب...</span> : DEMO_MODE ? <span className="inline-flex items-center justify-center gap-2"><CircleCheck size={17} aria-hidden="true" />تسجيل طلب تجريبي</span> : <span className="inline-flex items-center justify-center gap-2"><MessageCircle size={17} aria-hidden="true" />إرسال الطلب عبر واتساب</span>}
               </button>
               {submitError && (
                 <p role="alert" className="text-sm text-red-600 text-center">
@@ -334,7 +369,7 @@ export default function CheckoutPage() {
               )}
 
               <p className="text-xs text-center text-slate-400">
-                بالضغط على زر إرسال الطلب، ستنتقل إلى واتساب لإرسال التفاصيل.{" "}
+                {DEMO_MODE ? "لن يتم إرسال طلب حقيقي أو مشاركة بياناتك خارج الموقع." : "بالضغط على زر إرسال الطلب، ستنتقل إلى واتساب لإرسال التفاصيل."}{" "}
                 <Link href="/terms" className="text-[#137c72] hover:underline">الشروط والأحكام</Link>
               </p>
             </div>

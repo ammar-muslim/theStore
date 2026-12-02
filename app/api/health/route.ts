@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    getDb();
+    await getDb();
     return NextResponse.json({ status: "ok" });
   } catch (error) {
     console.error("Health check failed:", error);

@@ -12,14 +12,14 @@ export default async function CategoryPage({
   const { slug } = await params;
   const sp = await searchParams;
 
-  const category = getCategoryBySlug(decodeURIComponent(slug));
+  const category = await getCategoryBySlug(decodeURIComponent(slug));
   if (!category) notFound();
 
   const page = Math.max(1, Number(sp.page) || 1);
   const limit = 24;
   const offset = (page - 1) * limit;
 
-  const { products, total, brands } = queryProducts({
+  const { products, total, brands } = await queryProducts({
     categorySlug: slug,
     brand: sp.brand ? String(sp.brand) : undefined,
     minPrice: sp.minPrice ? Number(sp.minPrice) : undefined,

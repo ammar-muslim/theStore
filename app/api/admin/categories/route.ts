@@ -8,7 +8,7 @@ import { slugify } from "@/lib/utils";
 export async function GET() {
   try {
     await requireAdmin();
-    const categories = getAllCategoriesFlat(true);
+    const categories = await getAllCategoriesFlat(true);
     return NextResponse.json({ categories });
   } catch (err) {
     return handleApiError(err);
@@ -16,6 +16,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+    return NextResponse.json({ error: "لوحة الإدارة للقراءة فقط في نسخة العرض التجريبية" }, { status: 403 });
+  }
   try {
     await requireAdmin();
     const body = await req.json();
@@ -33,8 +36,8 @@ export async function POST(req: NextRequest) {
     const slugBase = body.slug ? slugify(String(body.slug)) : slugify(name);
     const slug = `${slugBase}-${Date.now().toString().slice(-3)}`;
 
-    const db = getDb();
-    const res = db
+    const db = await getDb();
+    const res = await db
       .prepare(
         `INSERT INTO categories (name, slug, parent_id, description, image_url, icon, sort_order, is_active)
          VALUES (?, ?, ?, ?, ?, ?, ?, 1)`

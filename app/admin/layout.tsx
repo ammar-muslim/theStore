@@ -79,6 +79,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
 
         <div className="p-6">
+          {process.env.NEXT_PUBLIC_DEMO_MODE === "true" && (
+            <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              نسخة عرض تجريبية — لوحة الإدارة للمعاينة فقط، والتعديلات غير مفعّلة.
+            </div>
+          )}
           {children}
         </div>
       </main>

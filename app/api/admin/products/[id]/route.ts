@@ -7,14 +7,17 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+    return NextResponse.json({ error: "لوحة الإدارة للقراءة فقط في نسخة العرض التجريبية" }, { status: 403 });
+  }
   try {
     await requireAdmin();
     const { id } = await context.params;
     const productId = Number(id);
     const body = await req.json();
 
-    const db = getDb();
-    const existing = db.prepare(`SELECT * FROM products WHERE id = ?`).get(productId);
+    const db = await getDb();
+    const existing = await db.prepare(`SELECT * FROM products WHERE id = ?`).get(productId);
     if (!existing) {
       return NextResponse.json({ error: "المنتج غير موجود" }, { status: 404 });
     }
@@ -44,7 +47,7 @@ export async function PATCH(
     const specsJson =
       body.specs !== undefined ? JSON.stringify(body.specs) : String(existing.specs_json);
 
-    db.prepare(
+    await db.prepare(
       `UPDATE products SET
         name = ?, sku = ?, brand = ?, category_id = ?, short_description = ?,
         description = ?, specs_json = ?, price = ?, old_price = ?, stock = ?,
@@ -80,11 +83,14 @@ export async function DELETE(
   _req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+    return NextResponse.json({ error: "لوحة الإدارة للقراءة فقط في نسخة العرض التجريبية" }, { status: 403 });
+  }
   try {
     await requireAdmin();
     const { id } = await context.params;
-    const db = getDb();
-    db.prepare(`DELETE FROM products WHERE id = ?`).run(Number(id));
+    const db = await getDb();
+    await db.prepare(`DELETE FROM products WHERE id = ?`).run(Number(id));
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleApiError(err);

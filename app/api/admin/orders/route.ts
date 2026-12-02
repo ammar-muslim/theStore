@@ -6,7 +6,7 @@ import { handleApiError } from "@/lib/api-utils";
 export async function GET() {
   try {
     await requireAdmin();
-    const orders = getAllOrders();
+    const orders = await getAllOrders();
     return NextResponse.json({ orders });
   } catch (err) {
     return handleApiError(err);

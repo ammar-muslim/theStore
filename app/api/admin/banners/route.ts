@@ -7,7 +7,7 @@ import { handleApiError } from "@/lib/api-utils";
 export async function GET() {
   try {
     await requireAdmin();
-    const banners = getAllBanners();
+    const banners = await getAllBanners();
     return NextResponse.json({ banners });
   } catch (err) {
     return handleApiError(err);
@@ -15,6 +15,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+    return NextResponse.json({ error: "لوحة الإدارة للقراءة فقط في نسخة العرض التجريبية" }, { status: 403 });
+  }
   try {
     await requireAdmin();
     const body = await req.json();
@@ -34,8 +37,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "عنوان البانر مطلوب" }, { status: 400 });
     }
 
-    const db = getDb();
-    const res = db
+    const db = await getDb();
+    const res = await db
       .prepare(
         `INSERT INTO banners (title, subtitle, badge_text, cta_text, cta_link, image_url, bg_color, position, sort_order, is_active)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`

@@ -1,7 +1,7 @@
-﻿import type { DatabaseSync } from "node:sqlite";
+﻿import type { StoreDb } from "./db";
 import { hashPassword } from "./password";
 
-export function seedDatabase(db: DatabaseSync): void {
+export async function seedDatabase(db: StoreDb): Promise<void> {
   const insertUser = db.prepare(
     `INSERT INTO users (name, email, phone, password_hash, role, city, address)
      VALUES (?, ?, ?, ?, ?, ?, ?)`
@@ -9,11 +9,11 @@ export function seedDatabase(db: DatabaseSync): void {
   const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
   const adminPassword = process.env.SEED_ADMIN_PASSWORD;
   if (adminEmail && adminPassword) {
-    const existingAdmin = db
+    const existingAdmin = await db
       .prepare(`SELECT id FROM users WHERE email = ? AND role = 'ADMIN'`)
       .get(adminEmail);
     if (!existingAdmin) {
-      insertUser.run(
+      await insertUser.run(
         process.env.SEED_ADMIN_NAME?.trim() || "مدير المتجر",
         adminEmail,
         null,
@@ -25,7 +25,7 @@ export function seedDatabase(db: DatabaseSync): void {
     }
   }
 
-  const existingCategories = db
+  const existingCategories = await db
     .prepare(`SELECT COUNT(*) AS cnt FROM categories`)
     .get() as { cnt: number };
   if (existingCategories.cnt > 0) return;
@@ -37,7 +37,7 @@ export function seedDatabase(db: DatabaseSync): void {
   );
 
   const cLaptops = Number(
-    insertCat.run(
+    (await await insertCat.run(
       "كمبيوتر ولابتوب",
       "computers-laptops",
       null,
@@ -45,10 +45,10 @@ export function seedDatabase(db: DatabaseSync): void {
       "/images/categories/laptops.svg",
       "Laptop",
       1
-    ).lastInsertRowid
+    )).lastInsertRowid
   );
   const cMobile = Number(
-    insertCat.run(
+    (await await insertCat.run(
       "موبايل وتابلت",
       "mobile-tablet",
       null,
@@ -56,10 +56,10 @@ export function seedDatabase(db: DatabaseSync): void {
       "/images/categories/mobiles.svg",
       "Smartphone",
       2
-    ).lastInsertRowid
+    )).lastInsertRowid
   );
   const cTv = Number(
-    insertCat.run(
+    (await await insertCat.run(
       "تليفزيونات وصوتيات",
       "tv-audio",
       null,
@@ -67,10 +67,10 @@ export function seedDatabase(db: DatabaseSync): void {
       "/images/categories/tv.svg",
       "Tv",
       3
-    ).lastInsertRowid
+    )).lastInsertRowid
   );
   const cAppliances = Number(
-    insertCat.run(
+    (await await insertCat.run(
       "أجهزة منزلية وتكييفات",
       "home-appliances",
       null,
@@ -78,10 +78,10 @@ export function seedDatabase(db: DatabaseSync): void {
       "/images/categories/appliances.svg",
       "Wind",
       4
-    ).lastInsertRowid
+    )).lastInsertRowid
   );
   const cGaming = Number(
-    insertCat.run(
+    (await await insertCat.run(
       "ألعاب الفيديو والجيمنج",
       "gaming",
       null,
@@ -89,10 +89,10 @@ export function seedDatabase(db: DatabaseSync): void {
       "/images/categories/gaming.svg",
       "Gamepad2",
       5
-    ).lastInsertRowid
+    )).lastInsertRowid
   );
   const cNetwork = Number(
-    insertCat.run(
+    (await await insertCat.run(
       "شبكات وملحقات",
       "networking-accessories",
       null,
@@ -100,48 +100,48 @@ export function seedDatabase(db: DatabaseSync): void {
       "/images/categories/accessories.svg",
       "Wifi",
       6
-    ).lastInsertRowid
+    )).lastInsertRowid
   );
 
   // Subcategories
   const subGamingLap = Number(
-    insertCat.run("لابتوب جيمينج", "gaming-laptops", cLaptops, "أجهزة لابتوب بكروت شاشة RTX للألعاب والتصميم", "/images/products/laptop-gaming.svg", "Cpu", 1).lastInsertRowid
+    (await await insertCat.run("لابتوب جيمينج", "gaming-laptops", cLaptops, "أجهزة لابتوب بكروت شاشة RTX للألعاب والتصميم", "/images/products/laptop-gaming.svg", "Cpu", 1)).lastInsertRowid
   );
   const subWorkLap = Number(
-    insertCat.run("لابتوب للأعمال والدراسة", "business-laptops", cLaptops, "أداء مستقر وخفيف الوزن للطلاب والشركات", "/images/products/laptop-business.svg", "Briefcase", 2).lastInsertRowid
+    (await await insertCat.run("لابتوب للأعمال والدراسة", "business-laptops", cLaptops, "أداء مستقر وخفيف الوزن للطلاب والشركات", "/images/products/laptop-business.svg", "Briefcase", 2)).lastInsertRowid
   );
   const subMac = Number(
-    insertCat.run("ماك بوك", "macbook", cLaptops, "أجهزة Apple MacBook Air و MacBook Pro بمعالجات M", "/images/products/macbook.svg", "Laptop", 3).lastInsertRowid
+    (await await insertCat.run("ماك بوك", "macbook", cLaptops, "أجهزة Apple MacBook Air و MacBook Pro بمعالجات M", "/images/products/macbook.svg", "Laptop", 3)).lastInsertRowid
   );
   const subMonitors = Number(
-    insertCat.run("شاشات وطابعات", "monitors-printers", cLaptops, "شاشات جيمينج ومكتبية وطابعات ليزر وألوان", "/images/products/monitor.svg", "Monitor", 4).lastInsertRowid
+    (await await insertCat.run("شاشات وطابعات", "monitors-printers", cLaptops, "شاشات جيمينج ومكتبية وطابعات ليزر وألوان", "/images/products/monitor.svg", "Monitor", 4)).lastInsertRowid
   );
   const subPhones = Number(
-    insertCat.run("موبايلات", "smartphones", cMobile, "أحدث موبايلات أبل وسامسونج وشاومي وهونر", "/images/products/phone-flagship.svg", "Smartphone", 1).lastInsertRowid
+    (await await insertCat.run("موبايلات", "smartphones", cMobile, "أحدث موبايلات أبل وسامسونج وشاومي وهونر", "/images/products/phone-flagship.svg", "Smartphone", 1)).lastInsertRowid
   );
   const subTablets = Number(
-    insertCat.run("تابلت", "tablets", cMobile, "أجهزة iPad وتابلت أندرويد للعمل والدراسة", "/images/products/tablet.svg", "Tablet", 2).lastInsertRowid
+    (await await insertCat.run("تابلت", "tablets", cMobile, "أجهزة iPad وتابلت أندرويد للعمل والدراسة", "/images/products/tablet.svg", "Tablet", 2)).lastInsertRowid
   );
   const subWearables = Number(
-    insertCat.run("ساعات ذكية وسماعات", "wearables-audio", cMobile, "ساعات ذكية وسماعات لاسلكية عازلة للضوضاء", "/images/products/headset.svg", "Headphones", 3).lastInsertRowid
+    (await await insertCat.run("ساعات ذكية وسماعات", "wearables-audio", cMobile, "ساعات ذكية وسماعات لاسلكية عازلة للضوضاء", "/images/products/headset.svg", "Headphones", 3)).lastInsertRowid
   );
   const subSmartTv = Number(
-    insertCat.run("شاشات سمارت 4K", "smart-tvs", cTv, "شاشات QLED وOLED و4K UHD بأحجام متنوعة", "/images/products/tv-qled.svg", "Tv", 1).lastInsertRowid
+    (await await insertCat.run("شاشات سمارت 4K", "smart-tvs", cTv, "شاشات QLED وOLED و4K UHD بأحجام متنوعة", "/images/products/tv-qled.svg", "Tv", 1)).lastInsertRowid
   );
   const subSound = Number(
-    insertCat.run("ساوند بار وصوتيات", "soundbars", cTv, "مكبرات صوت ومسارح منزلية", "/images/products/soundbar.svg", "Speaker", 2).lastInsertRowid
+    (await await insertCat.run("ساوند بار وصوتيات", "soundbars", cTv, "مكبرات صوت ومسارح منزلية", "/images/products/soundbar.svg", "Speaker", 2)).lastInsertRowid
   );
   const subAC = Number(
-    insertCat.run("تكييفات انفرتر", "air-conditioners", cAppliances, "تكييفات موفرة للطاقة بتبريد فائق السرعة", "/images/products/ac-inverter.svg", "Wind", 1).lastInsertRowid
+    (await await insertCat.run("تكييفات انفرتر", "air-conditioners", cAppliances, "تكييفات موفرة للطاقة بتبريد فائق السرعة", "/images/products/ac-inverter.svg", "Wind", 1)).lastInsertRowid
   );
   const subKitchen = Number(
-    insertCat.run("أجهزة مطبخ وقهوة", "kitchen-coffee", cAppliances, "ماكينات قهوة وإير فراير وأجهزة مطبخ ذكية", "/images/products/coffee-maker.svg", "Coffee", 2).lastInsertRowid
+    (await await insertCat.run("أجهزة مطبخ وقهوة", "kitchen-coffee", cAppliances, "ماكينات قهوة وإير فراير وأجهزة مطبخ ذكية", "/images/products/coffee-maker.svg", "Coffee", 2)).lastInsertRowid
   );
   const subConsoles = Number(
-    insertCat.run("منصات ألعاب", "consoles", cGaming, "PlayStation 5 وأذرع التحكم والألعاب", "/images/products/console-ps5.svg", "Gamepad2", 1).lastInsertRowid
+    (await await insertCat.run("منصات ألعاب", "consoles", cGaming, "PlayStation 5 وأذرع التحكم والألعاب", "/images/products/console-ps5.svg", "Gamepad2", 1)).lastInsertRowid
   );
   const subGamingGear = Number(
-    insertCat.run("إكسسوارات جيمنج", "gaming-gear", cGaming, "كيبورد ميكانيكال وماوس احترافي وسماعات محيطية", "/images/products/gaming-gear.svg", "Keyboard", 2).lastInsertRowid
+    (await await insertCat.run("إكسسوارات جيمنج", "gaming-gear", cGaming, "كيبورد ميكانيكال وماوس احترافي وسماعات محيطية", "/images/products/gaming-gear.svg", "Keyboard", 2)).lastInsertRowid
   );
 
   // 3. Seed 18 Realistic Products
@@ -501,7 +501,7 @@ export function seedDatabase(db: DatabaseSync): void {
   ];
 
   for (const p of productsSeed) {
-    insertProduct.run(
+    await insertProduct.run(
       p.name,
       p.slug,
       p.sku,
@@ -529,7 +529,7 @@ export function seedDatabase(db: DatabaseSync): void {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
   `);
 
-  insertBanner.run(
+  await insertBanner.run(
     "اكتشف عالم الأجهزة والتقنية",
     "تصفّح أجهزة الحوسبة والهواتف والصوتيات والأجهزة المنزلية",
     "كتالوج المنتجات",
@@ -540,7 +540,7 @@ export function seedDatabase(db: DatabaseSync): void {
     "HERO",
     1
   );
-  insertBanner.run(
+  await insertBanner.run(
     "جهّز مساحة الألعاب والعمل",
     "أجهزة كمبيوتر وملحقات وشاشات للاستخدام المنزلي والمكتبي",
     "أجهزة وملحقات",
@@ -551,7 +551,7 @@ export function seedDatabase(db: DatabaseSync): void {
     "HERO",
     2
   );
-  insertBanner.run(
+  await insertBanner.run(
     "حلول تقنية للمنزل",
     "تصفّح أجهزة المطبخ والشاشات والمنتجات المنزلية المتاحة",
     "للمنزل",
@@ -564,7 +564,7 @@ export function seedDatabase(db: DatabaseSync): void {
   );
 
   // Promo Grid Banners
-  insertBanner.run(
+  await insertBanner.run(
     "أجهزة Apple",
     "تصفّح أجهزة Apple ومواصفاتها المتاحة في الكتالوج",
     "تعرّف على المنتجات",
@@ -575,7 +575,7 @@ export function seedDatabase(db: DatabaseSync): void {
     "PROMO_GRID",
     1
   );
-  insertBanner.run(
+  await insertBanner.run(
     "الشاشات والصوتيات",
     "قارن بين الشاشات وأنظمة الصوت حسب المواصفات المعروضة",
     "تصفّح الفئة",
@@ -608,7 +608,7 @@ export function seedDatabase(db: DatabaseSync): void {
   };
 
   for (const [k, v] of Object.entries(settingsData)) {
-    insertSetting.run(k, v);
+    await insertSetting.run(k, v);
   }
 }
 

@@ -1,7 +1,7 @@
-﻿import type { DatabaseSync } from "node:sqlite";
+﻿import type { StoreDb } from "./db";
 
-export function seedDemoData(db: DatabaseSync): void {
-  const marker = db.prepare("SELECT value FROM store_settings WHERE key = 'demo_data_seeded'").get() as { value: string } | undefined;
+export async function seedDemoData(db: StoreDb): Promise<void> {
+  const marker = await db.prepare("SELECT value FROM store_settings WHERE key = 'demo_data_seeded'").get() as { value: string } | undefined;
   if (marker?.value === "true") return;
   const productBySlug = new Map<string, { id: number; name: string; sku: string; price: number; image: string | null }>();
   const getProduct = db.prepare("SELECT id, name, sku, price, images_json FROM products WHERE slug = ?");
@@ -16,12 +16,12 @@ export function seedDemoData(db: DatabaseSync): void {
     "carrier-optimax-inverter-1-5hp"
   ];
   for (const slug of slugs) {
-    const row = getProduct.get(slug) as { id: number; name: string; sku: string; price: number; images_json: string } | undefined;
+    const row = await getProduct.get(slug) as { id: number; name: string; sku: string; price: number; images_json: string } | undefined;
     if (row) productBySlug.set(slug, { id: row.id, name: row.name, sku: row.sku, price: row.price, image: (JSON.parse(row.images_json) as string[])[0] ?? null });
   }
   if (productBySlug.size < 5) return;
 
-  db.exec("BEGIN IMMEDIATE");
+  await db.exec("BEGIN IMMEDIATE");
   try {
     const insertUser = db.prepare(`INSERT INTO users (name,email,phone,password_hash,role,city,address)
       VALUES (?,?,?,?, 'CUSTOMER',?,?)`);
@@ -33,8 +33,8 @@ export function seedDemoData(db: DatabaseSync): void {
     ];
     const userIds = new Map<string, number>();
     for (const customer of customers) {
-      const found = db.prepare("SELECT id FROM users WHERE email = ?").get(customer[1]) as { id: number } | undefined;
-      const id = found?.id ?? Number(insertUser.run(customer[0],customer[1],customer[2],"DEMO_ONLY_NOT_LOGIN",customer[3],customer[4]).lastInsertRowid);
+      const found = await db.prepare("SELECT id FROM users WHERE email = ?").get(customer[1]) as { id: number } | undefined;
+      const id = found?.id ?? Number((await await insertUser.run(customer[0],customer[1],customer[2],"DEMO_ONLY_NOT_LOGIN",customer[3],customer[4])).lastInsertRowid);
       userIds.set(customer[1], id);
     }
 
@@ -54,11 +54,11 @@ export function seedDemoData(db: DatabaseSync): void {
       VALUES (?,?,?,?,?,?,?,?)`);
     for (let i=0;i<orders.length;i++) {
       const o=orders[i];
-      if (db.prepare("SELECT id FROM orders WHERE order_number = ?").get(o.no)) continue;
+      if (await db.prepare("SELECT id FROM orders WHERE order_number = ?").get(o.no)) continue;
       const lines=o.items.map(([slug,qty])=>({p:productBySlug.get(slug),qty})).filter(x=>x.p);
       const subtotal=lines.reduce((sum,x)=>sum+x.p!.price*x.qty,0);
-      const orderId=Number(insertOrder.run(o.no,userIds.get(o.email) ?? null,o.name,o.email,o.phone,o.gov,o.city,o.address,"بيانات تجريبية للعرض فقط","COD",o.payment,o.status,subtotal,subtotal+95,i+1).lastInsertRowid);
-      for (const line of lines) insertItem.run(orderId,line.p!.id,line.p!.name,line.p!.sku,line.p!.image,line.p!.price,line.qty,line.p!.price*line.qty);
+      const orderId=Number((await await insertOrder.run(o.no,userIds.get(o.email) ?? null,o.name,o.email,o.phone,o.gov,o.city,o.address,"بيانات تجريبية للعرض فقط","COD",o.payment,o.status,subtotal,subtotal+95,i+1)).lastInsertRowid);
+      for (const line of lines) await insertItem.run(orderId,line.p!.id,line.p!.name,line.p!.sku,line.p!.image,line.p!.price,line.qty,line.p!.price*line.qty);
     }
 
     const reviews: Array<[string, string, number, string]> = [
@@ -75,26 +75,26 @@ export function seedDemoData(db: DatabaseSync): void {
     for(const [slug,author,rating,comment] of reviews){
       const p=productBySlug.get(slug);
       if(!p) continue;
-      const exists=db.prepare("SELECT id FROM reviews WHERE product_id=? AND author_name=? AND comment=?").get(p.id,author,comment);
-      if(!exists) addReview.run(p.id,null,author,rating,comment+" (تقييم تجريبي)");
+      const exists=await db.prepare("SELECT id FROM reviews WHERE product_id=? AND author_name=? AND comment=?").get(p.id,author,comment);
+      if(!exists) await addReview.run(p.id,null,author,rating,comment+" (تقييم تجريبي)");
     }
-    db.exec(`UPDATE products SET
+    await db.exec(`UPDATE products SET
       rating=COALESCE((SELECT ROUND(AVG(rating),1) FROM reviews WHERE reviews.product_id=products.id),0),
       review_count=(SELECT COUNT(*) FROM reviews WHERE reviews.product_id=products.id)`);
 
-    db.prepare("UPDATE banners SET image_url=?, title=?, subtitle=?, badge_text=?, cta_text=?, cta_link=?, bg_color=? WHERE position='HERO' AND sort_order=1")
+    await db.prepare("UPDATE banners SET image_url=?, title=?, subtitle=?, badge_text=?, cta_text=?, cta_link=?, bg_color=? WHERE position='HERO' AND sort_order=1")
       .run("/images/products/real/iphone-16-pro-max.png","اختيارات مدار التقنية","أجهزة مختارة للمنزل والعمل والترفيه","تشكيلة المتجر","تصفّح المنتجات","/products","#f1f5f9");
-    db.prepare("UPDATE banners SET image_url=?, title=?, subtitle=?, badge_text=?, cta_text=?, cta_link=?, bg_color=? WHERE position='HERO' AND sort_order=2")
+    await db.prepare("UPDATE banners SET image_url=?, title=?, subtitle=?, badge_text=?, cta_text=?, cta_link=?, bg_color=? WHERE position='HERO' AND sort_order=2")
       .run("/images/products/real/lenovo-loq-15irx9.jpg","جهّز مساحة الألعاب والعمل","لابتوبات وأجهزة وملحقات لتجربة أفضل","عالم الجيمنج","اكتشف الأجهزة","/category/gaming","#eef2ff");
-    db.prepare("UPDATE banners SET image_url=?, title=?, subtitle=?, badge_text=?, cta_text=?, cta_link=?, bg_color=? WHERE position='HERO' AND sort_order=3")
+    await db.prepare("UPDATE banners SET image_url=?, title=?, subtitle=?, badge_text=?, cta_text=?, cta_link=?, bg_color=? WHERE position='HERO' AND sort_order=3")
       .run("/images/products/real/carrier-optimax.jpg","راحة بيتك تبدأ من هنا","أجهزة منزلية وتقنيات تناسب احتياجاتك","للمنزل","تصفّح الأجهزة","/category/home-appliances","#f0fdfa");
-    db.prepare("UPDATE banners SET image_url=? WHERE position='PROMO_GRID' AND sort_order=1").run("/images/products/real/macbook-air-m3.jpg");
-    db.prepare("UPDATE banners SET image_url=? WHERE position='PROMO_GRID' AND sort_order=2").run("/images/products/real/samsung-q60d-55.jpg");
+    await db.prepare("UPDATE banners SET image_url=? WHERE position='PROMO_GRID' AND sort_order=1").run("/images/products/real/macbook-air-m3.jpg");
+    await db.prepare("UPDATE banners SET image_url=? WHERE position='PROMO_GRID' AND sort_order=2").run("/images/products/real/samsung-q60d-55.jpg");
 
-    db.prepare("INSERT INTO store_settings (key,value) VALUES ('demo_data_seeded','true')").run();
-    db.exec("COMMIT");
+    await db.prepare("INSERT INTO store_settings (key,value) VALUES ('demo_data_seeded','true')").run();
+    await db.exec("COMMIT");
   } catch(error) {
-    db.exec("ROLLBACK");
+    await db.exec("ROLLBACK");
     throw error;
   }
 }

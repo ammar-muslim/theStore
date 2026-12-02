@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   try {
     await requireAdmin();
     const search = req.nextUrl.searchParams.get("q") || undefined;
-    const result = queryProducts({
+    const result = await queryProducts({
       search,
       includeInactive: true,
       limit: 100,
@@ -21,6 +21,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+    return NextResponse.json({ error: "لوحة الإدارة للقراءة فقط في نسخة العرض التجريبية" }, { status: 403 });
+  }
   try {
     await requireAdmin();
     const body = await req.json();
@@ -50,8 +53,8 @@ export async function POST(req: NextRequest) {
     const slugBase = body.slug ? slugify(String(body.slug)) : slugify(name);
     const slug = `${slugBase}-${Date.now().toString().slice(-4)}`;
 
-    const db = getDb();
-    const res = db
+    const db = await getDb();
+    const res = await db
       .prepare(
         `INSERT INTO products (
           name, slug, sku, brand, category_id, short_description, description,

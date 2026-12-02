@@ -4,7 +4,7 @@ import { handleApiError } from "@/lib/api-utils";
 
 export async function GET() {
   try {
-    const categories = getCategoryTree(false);
+    const categories = await getCategoryTree(false);
     return NextResponse.json({ categories });
   } catch (err) {
     return handleApiError(err);

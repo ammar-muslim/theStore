@@ -6,6 +6,9 @@ import { handleApiError } from "@/lib/api-utils";
 
 export async function POST(req: NextRequest) {
   try {
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+      return NextResponse.json({ error: "إنشاء الحسابات غير متاح في نسخة العرض التجريبية" }, { status: 403 });
+    }
     const body = await req.json();
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
@@ -33,8 +36,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const db = getDb();
-    const existing = db
+    const db = await getDb();
+    const existing = await db
       .prepare(`SELECT id FROM users WHERE LOWER(email) = ?`)
       .get(email);
     if (existing) {
@@ -45,7 +48,7 @@ export async function POST(req: NextRequest) {
     }
 
     const passwordHash = hashPassword(password);
-    const res = db
+    const res = await db
       .prepare(
         `INSERT INTO users (name, email, phone, password_hash, role, city, address)
          VALUES (?, ?, ?, ?, 'CUSTOMER', ?, ?)`

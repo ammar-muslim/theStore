@@ -5,9 +5,9 @@ import Link from "next/link";
 import { AlertTriangle, Banknote, CheckCircle2, Clock3, Mail, Package, ShoppingCart, Users, BadgeCheck } from "lucide-react";
 
 export default async function AdminDashboard() {
-  const db = getDb();
+  const db = await getDb();
 
-  const revenueRow = db.prepare(`
+  const revenueRow = await db.prepare(`
     SELECT
       COALESCE(SUM(CASE WHEN status != 'CANCELLED' THEN total ELSE 0 END), 0) AS revenue,
       COUNT(*) AS total_orders,
@@ -16,16 +16,16 @@ export default async function AdminDashboard() {
     FROM orders
   `).get() as Record<string, number>;
 
-  const productRow = db.prepare(`
+  const productRow = await db.prepare(`
     SELECT COUNT(*) AS total, SUM(CASE WHEN stock <= 5 THEN 1 ELSE 0 END) AS low_stock FROM products
   `).get() as Record<string, number>;
 
-  const customerRow = db.prepare(`SELECT COUNT(*) AS cnt FROM users WHERE role='CUSTOMER'`).get() as { cnt: number };
-  const msgRow = db.prepare(`SELECT COUNT(*) AS cnt FROM contact_messages WHERE status='NEW'`).get() as { cnt: number };
+  const customerRow = await db.prepare(`SELECT COUNT(*) AS cnt FROM users WHERE role='CUSTOMER'`).get() as { cnt: number };
+  const msgRow = await db.prepare(`SELECT COUNT(*) AS cnt FROM contact_messages WHERE status='NEW'`).get() as { cnt: number };
 
-  const lowStock = db.prepare(`SELECT id, name, sku, stock, price FROM products WHERE stock <= 10 ORDER BY stock ASC LIMIT 6`).all() as Array<Record<string, unknown>>;
+  const lowStock = await db.prepare(`SELECT id, name, sku, stock, price FROM products WHERE stock <= 10 ORDER BY stock ASC LIMIT 6`).all() as Array<Record<string, unknown>>;
 
-  const recentOrders = getAllOrders().slice(0, 8);
+  const recentOrders = (await getAllOrders()).slice(0, 8);
 
   const stats = [
     { label: "إجمالي الإيرادات", value: formatEGP(Number(revenueRow.revenue || 0)), Icon: Banknote, color: "bg-emerald-50 border-emerald-200", textColor: "text-emerald-700", href: "/admin/orders" },

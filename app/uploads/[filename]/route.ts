@@ -1,6 +1,7 @@
 ﻿import fs from "node:fs/promises";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
+import { getStore } from "@netlify/blobs";
 
 const CONTENT_TYPES: Record<string, string> = {
   ".png": "image/png",
@@ -18,6 +19,41 @@ export async function GET(
 
   if (!/^[a-zA-Z0-9._-]+$/.test(filename) || filename.startsWith(".")) {
     return NextResponse.json({ error: "Invalid filename" }, { status: 400 });
+  }
+
+  if (process.env.NETLIFY === "true") {
+    try {
+      const store = getStore("madar-product-images", { region: "eu-central-1" });
+      const entry = await store.getWithMetadata(filename, {
+        type: "arrayBuffer",
+        consistency: "strong",
+      });
+      if (!entry || !entry.data) {
+        return NextResponse.json({ error: "Image not found" }, { status: 404 });
+      }
+
+      const extension = path.extname(filename).toLowerCase();
+      const contentType =
+        typeof entry.metadata?.contentType === "string"
+          ? entry.metadata.contentType
+          : CONTENT_TYPES[extension];
+      if (!contentType) {
+        return NextResponse.json({ error: "Unsupported file type" }, { status: 415 });
+      }
+
+      return new NextResponse(new Uint8Array(entry.data), {
+        headers: {
+          "Content-Type": contentType,
+          "Content-Length": String(entry.data.byteLength),
+          "Cache-Control": "public, max-age=31536000, immutable",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy": "default-src 'none'; sandbox",
+        },
+      });
+    } catch (error) {
+      console.error("Failed to read uploaded image from Netlify Blobs:", error);
+      return NextResponse.json({ error: "Unable to read image" }, { status: 500 });
+    }
   }
 
   const uploadsDir =

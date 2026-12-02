@@ -8,11 +8,11 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProductBySlug(decodeURIComponent(slug));
+  const product = await getProductBySlug(decodeURIComponent(slug));
   if (!product) notFound();
 
-  const reviews = getProductReviews(product.id);
-  const related = getRelatedProducts(product, 4);
+  const reviews = await getProductReviews(product.id);
+  const related = await getRelatedProducts(product, 4);
 
   return <ProductPageClient product={product} reviews={reviews} related={related} />;
 }

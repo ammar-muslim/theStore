@@ -6,8 +6,8 @@ import { handleApiError } from "@/lib/api-utils";
 export async function GET() {
   try {
     await requireAdmin();
-    const db = getDb();
-    const customers = db
+    const db = await getDb();
+    const customers = await db
       .prepare(
         `SELECT u.id, u.name, u.email, u.phone, u.role, u.city, u.address, u.created_at,
           COUNT(o.id) AS order_count,
@@ -19,7 +19,7 @@ export async function GET() {
       )
       .all();
 
-    const messages = db
+    const messages = await db
       .prepare(`SELECT * FROM contact_messages ORDER BY created_at DESC LIMIT 30`)
       .all();
 

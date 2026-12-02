@@ -7,17 +7,20 @@ import { handleApiError } from "@/lib/api-utils";
 export async function GET() {
   try {
     await requireAdmin();
-    return NextResponse.json({ settings: getStoreSettings() });
+    return NextResponse.json({ settings: await getStoreSettings() });
   } catch (err) {
     return handleApiError(err);
   }
 }
 
 export async function PUT(req: NextRequest) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+    return NextResponse.json({ error: "لوحة الإدارة للقراءة فقط في نسخة العرض التجريبية" }, { status: 403 });
+  }
   try {
     await requireAdmin();
     const body = await req.json();
-    const db = getDb();
+    const db = await getDb();
     const upsert = db.prepare(
       `INSERT INTO store_settings (key, value) VALUES (?, ?)
        ON CONFLICT(key) DO UPDATE SET value = excluded.value`
@@ -52,10 +55,10 @@ export async function PUT(req: NextRequest) {
     ];
 
     for (const [k, v] of pairs) {
-      upsert.run(k, v);
+      await upsert.run(k, v);
     }
 
-    return NextResponse.json({ settings: getStoreSettings() });
+    return NextResponse.json({ settings: await getStoreSettings() });
   } catch (err) {
     return handleApiError(err);
   }

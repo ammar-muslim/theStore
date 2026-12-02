@@ -17,8 +17,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const db = getDb();
-    const user = db
+    const db = await getDb();
+    const user = await db
       .prepare(
         `SELECT id, name, email, phone, password_hash, role, city, address, created_at
          FROM users WHERE LOWER(email) = ?`
@@ -30,6 +30,10 @@ export async function POST(req: NextRequest) {
         { error: "البريد الإلكتروني أو كلمة المرور غير صحيحة" },
         { status: 401 }
       );
+    }
+
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === "true" && user.role !== "ADMIN") {
+      return NextResponse.json({ error: "تسجيل دخول العملاء غير متاح في نسخة العرض" }, { status: 403 });
     }
 
     await createSession(Number(user.id));

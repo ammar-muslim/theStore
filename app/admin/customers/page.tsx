@@ -22,9 +22,9 @@ interface MessageRow {
   created_at: string;
 }
 
-export default function AdminCustomersPage() {
-  const db = getDb();
-  const customers = db.prepare(`
+export default async function AdminCustomersPage() {
+  const db = await getDb();
+  const customers = await db.prepare(`
     SELECT u.id, u.name, u.email, u.phone, u.role, u.city, u.created_at,
       COUNT(o.id) AS order_count,
       COALESCE(SUM(CASE WHEN o.status != 'CANCELLED' THEN o.total ELSE 0 END), 0) AS total_spent
@@ -33,7 +33,7 @@ export default function AdminCustomersPage() {
     GROUP BY u.id
     ORDER BY u.created_at DESC
   `).all() as unknown as CustomerRow[];
-  const messages = db.prepare(`
+  const messages = await db.prepare(`
     SELECT id, name, email, subject, message, created_at
     FROM contact_messages
     ORDER BY created_at DESC

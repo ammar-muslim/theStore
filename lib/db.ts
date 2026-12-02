@@ -1,24 +1,85 @@
 ﻿import fs from "node:fs";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { createClient as createRemoteClient } from "@libsql/client/web";
+import type { Client, InValue, Transaction } from "@libsql/client";
 import { seedDatabase } from "./seed";
 import { seedDemoData } from "./demo-data";
 
+const transactionContext = new AsyncLocalStorage<Transaction | undefined>();
+
+function normalizeArgs(args: unknown[]): InValue[] {
+  return args.map((value) => value === undefined ? null : value as InValue);
+}
+
+export class StoreDb {
+  constructor(private readonly client: Client) {}
+
+  prepare(sql: string) {
+    return {
+      get: async (...args: unknown[]) => {
+        const executor = transactionContext.getStore() ?? this.client;
+        const result = await executor.execute({ sql, args: normalizeArgs(args) });
+        return result.rows[0] as unknown as Record<string, unknown> | undefined;
+      },
+      all: async (...args: unknown[]) => {
+        const executor = transactionContext.getStore() ?? this.client;
+        const result = await executor.execute({ sql, args: normalizeArgs(args) });
+        return result.rows as unknown as Array<Record<string, unknown>>;
+      },
+      run: async (...args: unknown[]) => {
+        const executor = transactionContext.getStore() ?? this.client;
+        const result = await executor.execute({ sql, args: normalizeArgs(args) });
+        return { lastInsertRowid: result.lastInsertRowid ?? BigInt(0), changes: result.rowsAffected };
+      },
+    };
+  }
+
+  async exec(sql: string): Promise<void> {
+    const command = sql.trim().replace(/;$/, "").toUpperCase();
+    if (command === "BEGIN IMMEDIATE" || command === "BEGIN") {
+      const tx = await this.client.transaction("write");
+      transactionContext.enterWith(tx);
+      return;
+    }
+    if (command === "COMMIT") {
+      const tx = transactionContext.getStore();
+      if (tx) await tx.commit();
+      transactionContext.enterWith(undefined);
+      return;
+    }
+    if (command === "ROLLBACK") {
+      const tx = transactionContext.getStore();
+      if (tx) await tx.rollback();
+      transactionContext.enterWith(undefined);
+      return;
+    }
+    const tx = transactionContext.getStore();
+    if (tx) await tx.executeMultiple(sql);
+    else await this.client.executeMultiple(sql);
+  }
+}
+
 const globalForDb = globalThis as unknown as {
-  __storeDb?: DatabaseSync;
-  __storeDbInitialized?: boolean;
+  __storeDb?: StoreDb;
+  __storeDbInitialized?: Promise<void>;
 };
 
 function resolveDbPath(): string {
-  const configured = process.env.DATABASE_PATH || "./data/store.db";
+  // Vercel's function filesystem is ephemeral and only /tmp is writable.
+  // In portfolio demo mode the catalog is seeded per warm function instance;
+  // all write operations are disabled or simulated by the API layer.
+  const defaultPath = process.env.VERCEL === "1"
+    ? "/tmp/2tech-store-demo.db"
+    : "./data/store.db";
+  const configured = process.env.DATABASE_PATH || defaultPath;
   return path.isAbsolute(configured)
     ? configured
     : path.join(/*turbopackIgnore: true*/ process.cwd(), configured);
 }
 
-function initSchema(db: DatabaseSync): void {
-  db.exec(`
-    PRAGMA journal_mode = WAL;
+async function initSchema(db: StoreDb): Promise<void> {
+  await db.exec(`
     PRAGMA foreign_keys = ON;
 
     CREATE TABLE IF NOT EXISTS users (
@@ -161,8 +222,8 @@ function initSchema(db: DatabaseSync): void {
   `);
 }
 
-function migrateLegacySeedData(db: DatabaseSync): void {
-  const legacyStore = db
+async function migrateLegacySeedData(db: StoreDb): Promise<void> {
+  const legacyStore = await db
     .prepare(`SELECT value FROM store_settings WHERE key = 'store_name'`)
     .get() as { value: string } | undefined;
   if (legacyStore?.value !== "تو تك مصر | 2Tech Egypt") return;
@@ -181,21 +242,21 @@ function migrateLegacySeedData(db: DatabaseSync): void {
     "karim.tarek@example.com",
   ];
 
-  db.exec("BEGIN IMMEDIATE");
+  await db.exec("BEGIN IMMEDIATE");
   try {
     const deleteOrders = db.prepare(
       `DELETE FROM orders WHERE order_number IN (?, ?, ?, ?)
        OR user_id IN (SELECT id FROM users WHERE email IN (?, ?, ?, ?))`
     );
-    deleteOrders.run(
+    await deleteOrders.run(
       "2T-2026-1001", "2T-2026-1002", "2T-2026-1003", "2T-2026-1004",
       ...demoEmails
     );
-    db.prepare(
+    await db.prepare(
       `DELETE FROM users WHERE email IN (?, ?, ?, ?)`
     ).run(...demoEmails);
 
-    db.prepare(
+    await db.prepare(
       `DELETE FROM reviews WHERE comment IN (?, ?, ?, ?)`
     ).run(
       "لابتوب ممتاز جداً في الألعاب والمونتاج، التبريد هادئ والتوصيل وصلني في يومين فقط.",
@@ -219,25 +280,25 @@ function migrateLegacySeedData(db: DatabaseSync): void {
     const selectProduct = db.prepare(`SELECT id, specs_json FROM products WHERE sku = ?`);
     for (const oldSku of legacySkus) {
       const newSku = oldSku.replace(/^2T-/, "MD-");
-      migrateProduct.run(newSku, oldSku);
-      const product = selectProduct.get(newSku) as { id: number; specs_json: string } | undefined;
+      await migrateProduct.run(newSku, oldSku);
+      const product = await selectProduct.get(newSku) as { id: number; specs_json: string } | undefined;
       if (!product) continue;
-      refreshReviews.run(newSku);
+      await refreshReviews.run(newSku);
       try {
         const specs = JSON.parse(product.specs_json) as Record<string, string>;
         for (const key of Object.keys(specs)) {
           if (/ضمان|warranty/i.test(key)) delete specs[key];
         }
-        migrateSpecs.run(JSON.stringify(specs), product.id);
+        await migrateSpecs.run(JSON.stringify(specs), product.id);
       } catch {
-        migrateSpecs.run("{}", product.id);
+        await migrateSpecs.run("{}", product.id);
       }
     }
 
-    db.prepare(
+    await db.prepare(
       `UPDATE products SET description = ? WHERE sku = 'MD-AC-CAR15'`
     ).run("تكييف هواء بتقنية الانفرتر مع أوضاع تبريد وتدفئة. راجع ملصق الطاقة ومتطلبات التركيب وتوافق الكهرباء قبل الشراء.");
-    db.prepare(
+    await db.prepare(
       `UPDATE categories SET description = ? WHERE slug = 'mobile-tablet'`
     ).run("هواتف ذكية وأجهزة تابلت وساعات ذكية للاستخدام اليومي");
 
@@ -251,7 +312,7 @@ function migrateLegacySeedData(db: DatabaseSync): void {
       ["أجهزة Apple", "تصفّح أجهزة Apple ومواصفاتها المتاحة في الكتالوج", "تعرّف على المنتجات", "تصفّح Apple", "/products?brand=Apple", "عروض آبل الرسمية"],
       ["الشاشات والصوتيات", "قارن بين الشاشات وأنظمة الصوت حسب المواصفات المعروضة", "تصفّح الفئة", "عرض المنتجات", "/category/tv-audio", "شاشات QLED & 4K"],
     ];
-    for (const banner of banners) updateBanner.run(...banner);
+    for (const banner of banners) await updateBanner.run(...banner);
 
     const upsertSetting = db.prepare(
       `INSERT INTO store_settings (key, value) VALUES (?, ?)
@@ -266,30 +327,52 @@ function migrateLegacySeedData(db: DatabaseSync): void {
       announcement_text: "تصفّح المنتجات وتحقق من السعر والتوفر قبل إرسال طلبك",
       branches: "[]",
     };
-    for (const [key, value] of Object.entries(settings)) upsertSetting.run(key, value);
+    for (const [key, value] of Object.entries(settings)) await upsertSetting.run(key, value);
 
-    db.exec("COMMIT");
+    await db.exec("COMMIT");
   } catch (error) {
-    db.exec("ROLLBACK");
+    await db.exec("ROLLBACK");
     throw error;
   }
 }
 
-export function getDb(): DatabaseSync {
+export async function getDb(): Promise<StoreDb> {
   if (!globalForDb.__storeDb) {
-    const dbPath = resolveDbPath();
-    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-    globalForDb.__storeDb = new DatabaseSync(dbPath);
+    const configuredUrl = process.env.TURSO_DATABASE_URL;
+    if (configuredUrl && !process.env.TURSO_AUTH_TOKEN) {
+      throw new Error("TURSO_AUTH_TOKEN must be configured with TURSO_DATABASE_URL");
+    }
+    if (!configuredUrl) {
+      const dbPath = resolveDbPath();
+      fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+    }
+    let client: Client;
+    if (configuredUrl) {
+      client = createRemoteClient({
+        url: configuredUrl,
+        authToken: process.env.TURSO_AUTH_TOKEN,
+        intMode: "number",
+      });
+    } else {
+      const { createClient: createLocalClient } = await import("@libsql/client");
+      client = createLocalClient({
+        url: `file:${resolveDbPath()}`,
+        intMode: "number",
+      });
+    }
+    globalForDb.__storeDb = new StoreDb(client);
   }
 
   if (!globalForDb.__storeDbInitialized) {
-    initSchema(globalForDb.__storeDb);
-    migrateLegacySeedData(globalForDb.__storeDb);
-    seedDatabase(globalForDb.__storeDb);
-    seedDemoData(globalForDb.__storeDb);
-    globalForDb.__storeDbInitialized = true;
+    globalForDb.__storeDbInitialized = (async () => {
+      await initSchema(globalForDb.__storeDb!);
+      await migrateLegacySeedData(globalForDb.__storeDb!);
+      await seedDatabase(globalForDb.__storeDb!);
+      await seedDemoData(globalForDb.__storeDb!);
+    })();
   }
 
-  return globalForDb.__storeDb;
+  await globalForDb.__storeDbInitialized;
+  return globalForDb.__storeDb!;
 }
 

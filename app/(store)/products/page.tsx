@@ -11,7 +11,7 @@ export default async function ProductsPage({
   const limit = 24;
   const offset = (page - 1) * limit;
 
-  const { products, total, brands } = queryProducts({
+  const { products, total, brands } = await queryProducts({
     search: sp.q ? String(sp.q) : undefined,
     categorySlug: sp.category ? String(sp.category) : undefined,
     brand: sp.brand ? String(sp.brand) : undefined,
@@ -26,7 +26,7 @@ export default async function ProductsPage({
     offset,
   });
 
-  const categories = getAllCategoriesFlat(false);
+  const categories = await getAllCategoriesFlat(false);
 
   return (
     <ProductsPageClient

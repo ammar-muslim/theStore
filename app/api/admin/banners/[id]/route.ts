@@ -7,19 +7,22 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+    return NextResponse.json({ error: "لوحة الإدارة للقراءة فقط في نسخة العرض التجريبية" }, { status: 403 });
+  }
   try {
     await requireAdmin();
     const { id } = await context.params;
     const bannerId = Number(id);
     const body = await req.json();
 
-    const db = getDb();
-    const existing = db.prepare(`SELECT * FROM banners WHERE id = ?`).get(bannerId);
+    const db = await getDb();
+    const existing = await db.prepare(`SELECT * FROM banners WHERE id = ?`).get(bannerId);
     if (!existing) {
       return NextResponse.json({ error: "البانر غير موجود" }, { status: 404 });
     }
 
-    db.prepare(
+    await db.prepare(
       `UPDATE banners SET title = ?, subtitle = ?, badge_text = ?, cta_text = ?, cta_link = ?, image_url = ?, bg_color = ?, position = ?, sort_order = ?, is_active = ? WHERE id = ?`
     ).run(
       body.title !== undefined ? String(body.title).trim() : String(existing.title),
@@ -44,11 +47,14 @@ export async function DELETE(
   _req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+    return NextResponse.json({ error: "لوحة الإدارة للقراءة فقط في نسخة العرض التجريبية" }, { status: 403 });
+  }
   try {
     await requireAdmin();
     const { id } = await context.params;
-    const db = getDb();
-    db.prepare(`DELETE FROM banners WHERE id = ?`).run(Number(id));
+    const db = await getDb();
+    await db.prepare(`DELETE FROM banners WHERE id = ?`).run(Number(id));
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleApiError(err);

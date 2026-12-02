@@ -7,9 +7,9 @@ import { getAllOrders } from "@/lib/store-queries";
 export async function GET() {
   try {
     await requireAdmin();
-    const db = getDb();
+    const db = await getDb();
 
-    const revenueRow = db
+    const revenueRow = await db
       .prepare(
         `SELECT
           COALESCE(SUM(CASE WHEN status != 'CANCELLED' THEN total ELSE 0 END), 0) AS total_revenue,
@@ -20,7 +20,7 @@ export async function GET() {
       )
       .get() as Record<string, number>;
 
-    const productRow = db
+    const productRow = await db
       .prepare(
         `SELECT
           COUNT(*) AS total_products,
@@ -29,19 +29,19 @@ export async function GET() {
       )
       .get() as Record<string, number>;
 
-    const customerRow = db
+    const customerRow = await db
       .prepare(`SELECT COUNT(*) AS total_customers FROM users WHERE role = 'CUSTOMER'`)
       .get() as { total_customers: number };
 
-    const lowStockProducts = db
+    const lowStockProducts = await db
       .prepare(`SELECT id, name, sku, stock, price FROM products WHERE stock <= 10 ORDER BY stock ASC LIMIT 8`)
       .all();
 
-    const messagesCount = db
+    const messagesCount = await db
       .prepare(`SELECT COUNT(*) AS cnt FROM contact_messages WHERE status = 'NEW'`)
       .get() as { cnt: number };
 
-    const recentOrders = getAllOrders().slice(0, 6);
+    const recentOrders = (await getAllOrders()).slice(0, 6);
 
     return NextResponse.json({
       stats: {

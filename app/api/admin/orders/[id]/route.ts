@@ -17,14 +17,17 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+    return NextResponse.json({ error: "لوحة الإدارة للقراءة فقط في نسخة العرض التجريبية" }, { status: 403 });
+  }
   try {
     await requireAdmin();
     const { id } = await context.params;
     const orderId = Number(id);
     const body = await req.json();
 
-    const db = getDb();
-    const existing = db.prepare(`SELECT * FROM orders WHERE id = ?`).get(orderId);
+    const db = await getDb();
+    const existing = await db.prepare(`SELECT * FROM orders WHERE id = ?`).get(orderId);
     if (!existing) {
       return NextResponse.json({ error: "الطلب غير موجود" }, { status: 404 });
     }
@@ -38,7 +41,7 @@ export async function PATCH(
       return NextResponse.json({ error: "حالة الطلب أو الدفع غير صالحة" }, { status: 400 });
     }
 
-    db.prepare(
+    await db.prepare(
       `UPDATE orders SET status = ?, payment_status = ?, updated_at = datetime('now') WHERE id = ?`
     ).run(status, paymentStatus, orderId);
 

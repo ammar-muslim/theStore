@@ -25,8 +25,8 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "الاسم مطلوب" }, { status: 400 });
     }
 
-    const db = getDb();
-    db.prepare(
+    const db = await getDb();
+    await db.prepare(
       `UPDATE users SET name = ?, phone = ?, city = ?, address = ? WHERE id = ?`
     ).run(name, phone || null, city || null, address || null, user.id);
 
