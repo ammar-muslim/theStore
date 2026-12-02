@@ -360,7 +360,7 @@ export default function CheckoutPage() {
                 className="w-full bg-[#137c72] hover:bg-[#0b5e58] text-white py-4 rounded-xl font-black text-base transition-all shadow-lg disabled:opacity-60"
                 style={{ backgroundColor: "#137c72", color: "#ffffff" }}
               >
-                {submitting ? <span className="inline-flex items-center justify-center gap-2"><LoaderCircle size={17} className="animate-spin" aria-hidden="true" />جاري تسجيل الطلب...</span> : DEMO_MODE ? <span className="inline-flex items-center justify-center gap-2"><CircleCheck size={17} aria-hidden="true" />تسجيل طلب تجريبي</span> : <span className="inline-flex items-center justify-center gap-2"><MessageCircle size={17} aria-hidden="true" />إرسال الطلب عبر واتساب</span>}
+                {submitting ? <span className="inline-flex items-center justify-center gap-2"><LoaderCircle size={17} className="animate-spin" aria-hidden="true" />{DEMO_MODE ? "جاري محاكاة الطلب..." : "جاري تسجيل الطلب..."}</span> : DEMO_MODE ? <span className="inline-flex items-center justify-center gap-2"><CircleCheck size={17} aria-hidden="true" />تسجيل طلب تجريبي</span> : <span className="inline-flex items-center justify-center gap-2"><MessageCircle size={17} aria-hidden="true" />إرسال الطلب عبر واتساب</span>}
               </button>
               {submitError && (
                 <p role="alert" className="text-sm text-red-600 text-center">

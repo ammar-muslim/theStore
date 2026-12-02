@@ -8,6 +8,8 @@ import { useApp } from "@/contexts/AppContext";
 import { EGYPT_GOVERNORATES } from "@/lib/utils";
 import { STORE_BRAND } from "@/lib/brand";
 
+const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+
 export default function RegisterPage() {
   const { loadUser, showToast } = useApp();
   const router = useRouter();
@@ -46,6 +48,18 @@ export default function RegisterPage() {
       setLoading(false);
     }
   };
+
+  if (DEMO_MODE) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-16">
+        <div className="w-full max-w-md rounded-2xl border border-slate-100 bg-white p-8 text-center shadow-sm">
+          <h1 className="text-2xl font-black text-slate-900">إنشاء الحسابات غير متاح</h1>
+          <p className="mt-3 text-sm leading-7 text-slate-600">هذه نسخة عرض تجريبية. يمكنك تصفح المنتجات وتجربة السلة وإتمام الطلب دون إنشاء حساب.</p>
+          <Link href="/products" className="mt-6 inline-flex rounded-xl bg-[#137c72] px-5 py-3 font-bold text-white">تصفّح المنتجات</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-16">

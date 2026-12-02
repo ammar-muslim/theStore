@@ -9,6 +9,8 @@ import { formatEGP, getDiscountPercent } from "@/lib/utils";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 import type { Product, Review } from "@/lib/types";
 
+const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+
 interface Props {
   product: Product;
   reviews: Review[];
@@ -36,7 +38,7 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
     `سعر القطعة: ${formatEGP(product.price)}`,
     `الإجمالي: ${formatEGP(product.price * qty)}`,
   ].join("\n");
-  const whatsAppUrl = buildWhatsAppLink(buyNowMessage);
+  const whatsAppUrl = DEMO_MODE ? null : buildWhatsAppLink(buyNowMessage);
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
@@ -162,8 +164,12 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
           </div>
 
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 text-sm">
-            <span className="inline-flex items-center gap-1.5 font-bold text-emerald-800"><Banknote size={16} aria-hidden="true" />الدفع عند الاستلام</span>
-            <span className="text-emerald-700"> — أرسل طلبك عبر واتساب وادفع عند استلامه.</span>
+            <span className="inline-flex items-center gap-1.5 font-bold text-emerald-800">
+              <Banknote size={16} aria-hidden="true" />{DEMO_MODE ? "تجربة الطلب" : "الدفع عند الاستلام"}
+            </span>
+            <span className="text-emerald-700">
+              {DEMO_MODE ? " — أضف المنتج للسلة وجرب إتمام الطلب دون دفع أو إرسال بيانات." : " — أرسل طلبك عبر واتساب وادفع عند استلامه."}
+            </span>
           </div>
 
           {/* Short description */}
@@ -283,15 +289,19 @@ export default function ProductPageClient({ product, reviews: initialReviews, re
           <h2 className="text-lg font-black text-slate-900">
             <span className="inline-flex items-center gap-2"><MessageCircle size={18} aria-hidden="true" />آراء العملاء ({reviews.length})</span>
           </h2>
-          <button
-            onClick={() => setShowReviewForm(!showReviewForm)}
-            className="text-sm font-semibold text-[#137c72] border border-[#137c72] px-4 py-2 rounded-xl hover:bg-[#137c72] hover:text-white transition-all"
-          >
-            {showReviewForm ? "إخفاء النموذج" : "+ أضف تقييمك"}
-          </button>
+          {!DEMO_MODE && (
+            <button
+              onClick={() => setShowReviewForm(!showReviewForm)}
+              className="text-sm font-semibold text-[#137c72] border border-[#137c72] px-4 py-2 rounded-xl hover:bg-[#137c72] hover:text-white transition-all"
+            >
+              {showReviewForm ? "إخفاء النموذج" : "+ أضف تقييمك"}
+            </button>
+          )}
         </div>
 
-        {showReviewForm && (
+        {DEMO_MODE && <p className="mb-5 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">التقييمات المعروضة بيانات تجريبية للمعاينة فقط.</p>}
+
+        {!DEMO_MODE && showReviewForm && (
           <form onSubmit={handleReviewSubmit} className="mb-8 bg-slate-50 rounded-2xl p-5 space-y-4">
             <h3 className="font-bold text-slate-800">شارك تجربتك مع هذا المنتج</h3>
             <input

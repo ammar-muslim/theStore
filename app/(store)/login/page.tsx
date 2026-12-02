@@ -7,6 +7,8 @@ import { CircleX, Eye, EyeOff } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 import { STORE_BRAND } from "@/lib/brand";
 
+const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+
 export default function LoginPage() {
   const { loadUser, showToast } = useApp();
   const router = useRouter();
@@ -47,8 +49,8 @@ export default function LoginPage() {
               <span className="font-black text-2xl">{STORE_BRAND.name}</span>
             </div>
           </Link>
-          <h1 className="text-2xl font-black text-slate-900">تسجيل الدخول</h1>
-          <p className="text-slate-500 mt-1 text-sm">مرحبًا بك مجددًا في متجرنا</p>
+          <h1 className="text-2xl font-black text-slate-900">{DEMO_MODE ? "دخول إدارة المتجر" : "تسجيل الدخول"}</h1>
+          <p className="text-slate-500 mt-1 text-sm">{DEMO_MODE ? "الدخول مخصص لمدير المتجر فقط في نسخة العرض." : "مرحبًا بك مجددًا في متجرنا"}</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">

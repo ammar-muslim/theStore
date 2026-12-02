@@ -27,6 +27,9 @@ export async function POST(
   context: { params: Promise<{ slug: string }> }
 ) {
   try {
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+      return NextResponse.json({ error: "إضافة التقييمات غير مفعّلة في نسخة العرض التجريبية" }, { status: 403 });
+    }
     const { slug } = await context.params;
     const product = await getProductBySlug(decodeURIComponent(slug));
     if (!product) {
