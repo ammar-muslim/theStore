@@ -22,9 +22,6 @@ const EMPTY_SETTINGS: StoreSettings = {
 
 const CHECKBOX_FIELDS: Array<[keyof StoreSettings, string]> = [
   ["enable_cod", "الدفع عند الاستلام"],
-  ["enable_card", "الدفع بالبطاقة (تجريبي)"],
-  ["enable_valu", "تقسيط ValU (تجريبي)"],
-  ["enable_bank_installment", "تقسيط بنكي (تجريبي)"],
   ["enable_home_delivery", "التوصيل للمنزل"],
   ["enable_store_pickup", "الاستلام من الفرع"],
 ];
@@ -119,7 +116,7 @@ export default function AdminSettingsPage() {
 
         <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="font-bold text-slate-900">التوصيل والدفع</h2>
-          <p className="text-xs text-amber-700">وسائل البطاقة والتقسيط تجريبية ولا تعالج دفعات فعلية.</p>
+          <p className="text-xs text-slate-500">يتم تأكيد الطلب عبر واتساب، والدفع نقدًا عند الاستلام.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {CHECKBOX_FIELDS.map(([key, label]) => (
               <label key={key} className="flex items-center gap-2 text-sm text-slate-700">

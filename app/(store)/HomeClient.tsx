@@ -7,8 +7,6 @@ import type { LucideIcon } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
 import type { Banner, Product, Category } from "@/lib/types";
 
-const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
-
 interface Props {
   heroBanners: Banner[];
   promoBanners: Banner[];
@@ -173,10 +171,10 @@ export default function HomeClient({
       <section className="bg-gradient-to-l from-[#eaf6f3] to-[#fff] border border-[#137c72]/20 rounded-2xl px-6 py-5">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
-            { Icon: Truck, title: DEMO_MODE ? "تجربة الطلب" : "التوصيل", desc: DEMO_MODE ? "محاكاة خطوات الطلب دون توصيل فعلي" : "تظهر رسوم التوصيل في ملخص الطلب" },
-            { Icon: RotateCcw, title: "الاستبدال والاسترجاع", desc: DEMO_MODE ? "لا توجد مشتريات فعلية في نسخة العرض" : "راجع الشروط قبل إرسال الطلب" },
+            { Icon: Truck, title: "التوصيل", desc: "تُحدد تفاصيل ورسوم التوصيل عند تأكيد الطلب" },
+            { Icon: RotateCcw, title: "الاستبدال والاسترجاع", desc: "راجع الشروط قبل تأكيد الطلب" },
             { Icon: ShieldCheck, title: "مواصفات واضحة", desc: "راجع التفاصيل المتاحة في صفحة المنتج" },
-            { Icon: Banknote, title: DEMO_MODE ? "بدون دفع" : "الدفع", desc: DEMO_MODE ? "لا يتم تحصيل أي أموال" : "الدفع عند الاستلام" },
+            { Icon: Banknote, title: "الدفع عند الاستلام", desc: "أكد تفاصيل طلبك عبر واتساب" },
           ].map(({ Icon, title, desc }) => (
             <div key={title} className="flex items-start gap-3">
               <Icon size={22} strokeWidth={1.7} className="shrink-0 text-[#137c72]" aria-hidden="true" />
@@ -252,17 +250,17 @@ export default function HomeClient({
           },
           {
             Icon: Smartphone,
-            title: DEMO_MODE ? "جرّب السلة والطلب" : "تابع طلباتك",
-            desc: DEMO_MODE ? "أضف المنتجات إلى السلة وانتقل إلى محاكاة إتمام الطلب." : "أنشئ حسابًا لمراجعة الطلبات المسجلة وبيانات حسابك.",
-            link: DEMO_MODE ? "/products" : "/account",
-            linkText: DEMO_MODE ? "تصفّح المنتجات" : "حسابي",
+            title: "اطلب بسهولة",
+            desc: "أضف المنتجات إلى السلة وأرسل تفاصيل طلبك عبر واتساب لتأكيده.",
+            link: "/products",
+            linkText: "تصفّح المنتجات",
           },
           {
             Icon: Gift,
-            title: DEMO_MODE ? "عن نسخة العرض" : "تحتاج مساعدة؟",
-            desc: DEMO_MODE ? "تعرف على حدود التجربة وما يحدث عند إتمام الطلب." : "أرسل استفسارك إلى إدارة المتجر من نموذج التواصل.",
-            link: DEMO_MODE ? "/faq" : "/contact",
-            linkText: DEMO_MODE ? "الأسئلة الشائعة" : "تواصل معنا",
+            title: "تحتاج مساعدة؟",
+            desc: "راجع الأسئلة الشائعة أو تواصل معنا للاستفسار عن المنتجات والطلبات.",
+            link: "/faq",
+            linkText: "الأسئلة الشائعة",
           },
         ].map((item) => (
           <div
