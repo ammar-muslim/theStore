@@ -40,10 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# SQLite database
+# SQLite database (only the sanitized portfolio snapshot is committed)
 data/*.db
+!data/demo-store.db
 data/*.db-shm
 data/*.db-wal
-
-
-.https://the-store-woad.vercel.app/

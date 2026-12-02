@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
 import { createSession } from "@/lib/auth";
@@ -15,6 +16,36 @@ export async function POST(req: NextRequest) {
         { error: "يرجى إدخال البريد الإلكتروني وكلمة المرور" },
         { status: 400 }
       );
+    }
+
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+      const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase() || "";
+      const expectedPassword = Buffer.from(process.env.SEED_ADMIN_PASSWORD || "", "utf8");
+      const submittedPassword = Buffer.from(password, "utf8");
+      const validPassword =
+        expectedPassword.length > 0 &&
+        submittedPassword.length === expectedPassword.length &&
+        timingSafeEqual(submittedPassword, expectedPassword);
+
+      if (email !== adminEmail || !validPassword) {
+        return NextResponse.json(
+          { error: "البريد الإلكتروني أو كلمة المرور غير صحيحة" },
+          { status: 401 }
+        );
+      }
+
+      await createSession(1);
+      return NextResponse.json({
+        user: {
+          id: 1,
+          name: process.env.SEED_ADMIN_NAME?.trim() || "مدير العرض",
+          email: adminEmail,
+          phone: null,
+          role: "ADMIN",
+          city: null,
+          address: null,
+        },
+      });
     }
 
     const db = await getDb();

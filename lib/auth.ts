@@ -91,25 +91,34 @@ export async function getCurrentUser(): Promise<User | null> {
   const sessionId = verifySignedToken(raw);
   if (!sessionId) return null;
 
-  const db = await getDb();
   const demoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
-  if (demoMode && !sessionId.startsWith("demo-admin:")) return null;
-  const userId = demoMode ? Number(sessionId.slice("demo-admin:".length)) : null;
-  const row = demoMode
-    ? await db.prepare(
-        `SELECT id, name, email, phone, role, city, address, created_at
-         FROM users WHERE id = ? AND role = 'ADMIN'`
-      ).get(userId) as Record<string, unknown> | undefined
-    : await db.prepare(
-        `SELECT u.id, u.name, u.email, u.phone, u.role, u.city, u.address, u.created_at, s.expires_at
-         FROM sessions s
-         JOIN users u ON u.id = s.user_id
-         WHERE s.id = ?`
-      ).get(sessionId) as (Record<string, unknown> & { expires_at: string }) | undefined;
+  if (demoMode) {
+    if (!sessionId.startsWith("demo-admin:")) return null;
+    const userId = Number(sessionId.slice("demo-admin:".length));
+    if (!Number.isSafeInteger(userId) || userId < 1) return null;
+    return {
+      id: userId,
+      name: process.env.SEED_ADMIN_NAME?.trim() || "مدير العرض",
+      email: process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase() || "admin@madar.demo",
+      phone: null,
+      role: "ADMIN",
+      city: null,
+      address: null,
+      created_at: new Date().toISOString(),
+    };
+  }
+
+  const db = await getDb();
+  const row = await db.prepare(
+    `SELECT u.id, u.name, u.email, u.phone, u.role, u.city, u.address, u.created_at, s.expires_at
+     FROM sessions s
+     JOIN users u ON u.id = s.user_id
+     WHERE s.id = ?`
+  ).get(sessionId) as (Record<string, unknown> & { expires_at: string }) | undefined;
 
   if (!row) return null;
 
-  if (!demoMode && new Date(String(row.expires_at)).getTime() <= Date.now()) {
+  if (new Date(String(row.expires_at)).getTime() <= Date.now()) {
     await db.prepare(`DELETE FROM sessions WHERE id = ?`).run(sessionId);
     return null;
   }

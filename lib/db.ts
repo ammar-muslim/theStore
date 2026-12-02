@@ -340,31 +340,53 @@ async function migrateLegacySeedData(db: StoreDb): Promise<void> {
 }
 
 export async function getDb(): Promise<StoreDb> {
-  // Publish the initialization promise before the first await. Server-rendered
-  // pages request banners, products, and categories concurrently on cold start;
-  // without this lock each request could open and seed the same SQLite file.
+  const isVercelDemo =
+    process.env.VERCEL === "1" && process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+
+  // Publish the initialization promise before the first await so concurrent
+  // requests inside one function instance share a single database connection.
   if (!globalForDb.__storeDb) {
     if (!globalForDb.__storeDbInitializing) {
       globalForDb.__storeDbInitializing = (async () => {
-        const configuredUrl = process.env.TURSO_DATABASE_URL;
-        if (configuredUrl && !process.env.TURSO_AUTH_TOKEN) {
-          throw new Error("TURSO_AUTH_TOKEN must be configured with TURSO_DATABASE_URL");
-        }
         let client: Client;
-        if (configuredUrl) {
-          client = createRemoteClient({
-            url: configuredUrl,
-            authToken: process.env.TURSO_AUTH_TOKEN,
-            intMode: "number",
-          });
-        } else {
+        if (isVercelDemo) {
+          // Each Vercel function gets its own copy of the pre-seeded, read-only
+          // portfolio snapshot. This avoids concurrent SQLite writes during
+          // cold starts and keeps demo data deterministic across functions.
           const dbPath = resolveDbPath();
           fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+          const snapshotPath = path.join(process.cwd(), "data", "demo-store.db");
+          if (!fs.existsSync(dbPath)) {
+            if (!fs.existsSync(snapshotPath)) {
+              throw new Error("The portfolio demo database snapshot is missing from the deployment");
+            }
+            fs.copyFileSync(snapshotPath, dbPath);
+          }
           const { createClient: createLocalClient } = await import("@libsql/client");
           client = createLocalClient({
             url: `file:${dbPath}`,
             intMode: "number",
           });
+        } else {
+          const configuredUrl = process.env.TURSO_DATABASE_URL;
+          if (configuredUrl && !process.env.TURSO_AUTH_TOKEN) {
+            throw new Error("TURSO_AUTH_TOKEN must be configured with TURSO_DATABASE_URL");
+          }
+          if (configuredUrl) {
+            client = createRemoteClient({
+              url: configuredUrl,
+              authToken: process.env.TURSO_AUTH_TOKEN,
+              intMode: "number",
+            });
+          } else {
+            const dbPath = resolveDbPath();
+            fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+            const { createClient: createLocalClient } = await import("@libsql/client");
+            client = createLocalClient({
+              url: `file:${dbPath}`,
+              intMode: "number",
+            });
+          }
         }
         const db = new StoreDb(client);
         globalForDb.__storeDb = db;
@@ -374,17 +396,21 @@ export async function getDb(): Promise<StoreDb> {
     await globalForDb.__storeDbInitializing;
   }
 
-  if (!globalForDb.__storeDbInitialized) {
-    globalForDb.__storeDbInitialized = (async () => {
-      const db = globalForDb.__storeDb!;
-      await initSchema(db);
-      await migrateLegacySeedData(db);
-      await seedDatabase(db);
-      await seedDemoData(db);
-    })();
+  // The Vercel portfolio database is a pre-seeded snapshot. Never run schema
+  // migrations or seed writes against it at request time.
+  if (!isVercelDemo) {
+    if (!globalForDb.__storeDbInitialized) {
+      globalForDb.__storeDbInitialized = (async () => {
+        const db = globalForDb.__storeDb!;
+        await initSchema(db);
+        await migrateLegacySeedData(db);
+        await seedDatabase(db);
+        await seedDemoData(db);
+      })();
+    }
+    await globalForDb.__storeDbInitialized;
   }
 
-  await globalForDb.__storeDbInitialized;
   return globalForDb.__storeDb!;
 }
 
