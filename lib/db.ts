@@ -62,6 +62,7 @@ export class StoreDb {
 
 const globalForDb = globalThis as unknown as {
   __storeDb?: StoreDb;
+  __storeDbInitializing?: Promise<StoreDb>;
   __storeDbInitialized?: Promise<void>;
 };
 
@@ -70,7 +71,7 @@ function resolveDbPath(): string {
   // In portfolio demo mode the catalog is seeded per warm function instance;
   // all write operations are disabled or simulated by the API layer.
   const defaultPath = process.env.VERCEL === "1"
-    ? "/tmp/2tech-store-demo.db"
+    ? `/tmp/2tech-store-demo-${process.pid}.db`
     : "./data/store.db";
   const configured = process.env.DATABASE_PATH || defaultPath;
   return path.isAbsolute(configured)
@@ -337,38 +338,47 @@ async function migrateLegacySeedData(db: StoreDb): Promise<void> {
 }
 
 export async function getDb(): Promise<StoreDb> {
+  // Publish the initialization promise before the first await. Server-rendered
+  // pages request banners, products, and categories concurrently on cold start;
+  // without this lock each request could open and seed the same SQLite file.
   if (!globalForDb.__storeDb) {
-    const configuredUrl = process.env.TURSO_DATABASE_URL;
-    if (configuredUrl && !process.env.TURSO_AUTH_TOKEN) {
-      throw new Error("TURSO_AUTH_TOKEN must be configured with TURSO_DATABASE_URL");
+    if (!globalForDb.__storeDbInitializing) {
+      globalForDb.__storeDbInitializing = (async () => {
+        const configuredUrl = process.env.TURSO_DATABASE_URL;
+        if (configuredUrl && !process.env.TURSO_AUTH_TOKEN) {
+          throw new Error("TURSO_AUTH_TOKEN must be configured with TURSO_DATABASE_URL");
+        }
+        let client: Client;
+        if (configuredUrl) {
+          client = createRemoteClient({
+            url: configuredUrl,
+            authToken: process.env.TURSO_AUTH_TOKEN,
+            intMode: "number",
+          });
+        } else {
+          const dbPath = resolveDbPath();
+          fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+          const { createClient: createLocalClient } = await import("@libsql/client");
+          client = createLocalClient({
+            url: `file:${dbPath}`,
+            intMode: "number",
+          });
+        }
+        const db = new StoreDb(client);
+        globalForDb.__storeDb = db;
+        return db;
+      })();
     }
-    if (!configuredUrl) {
-      const dbPath = resolveDbPath();
-      fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-    }
-    let client: Client;
-    if (configuredUrl) {
-      client = createRemoteClient({
-        url: configuredUrl,
-        authToken: process.env.TURSO_AUTH_TOKEN,
-        intMode: "number",
-      });
-    } else {
-      const { createClient: createLocalClient } = await import("@libsql/client");
-      client = createLocalClient({
-        url: `file:${resolveDbPath()}`,
-        intMode: "number",
-      });
-    }
-    globalForDb.__storeDb = new StoreDb(client);
+    await globalForDb.__storeDbInitializing;
   }
 
   if (!globalForDb.__storeDbInitialized) {
     globalForDb.__storeDbInitialized = (async () => {
-      await initSchema(globalForDb.__storeDb!);
-      await migrateLegacySeedData(globalForDb.__storeDb!);
-      await seedDatabase(globalForDb.__storeDb!);
-      await seedDemoData(globalForDb.__storeDb!);
+      const db = globalForDb.__storeDb!;
+      await initSchema(db);
+      await migrateLegacySeedData(db);
+      await seedDatabase(db);
+      await seedDemoData(db);
     })();
   }
 
