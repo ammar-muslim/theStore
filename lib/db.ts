@@ -1,12 +1,14 @@
 ﻿import fs from "node:fs";
 import path from "node:path";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { randomUUID } from "node:crypto";
 import { createClient as createRemoteClient } from "@libsql/client/web";
 import type { Client, InValue, Transaction } from "@libsql/client";
 import { seedDatabase } from "./seed";
 import { seedDemoData } from "./demo-data";
 
 const transactionContext = new AsyncLocalStorage<Transaction | undefined>();
+const DEMO_DB_FILE = `/tmp/2tech-store-demo-${randomUUID()}.db`;
 
 function normalizeArgs(args: unknown[]): InValue[] {
   return args.map((value) => value === undefined ? null : value as InValue);
@@ -71,7 +73,7 @@ function resolveDbPath(): string {
   // In portfolio demo mode the catalog is seeded per warm function instance;
   // all write operations are disabled or simulated by the API layer.
   const defaultPath = process.env.VERCEL === "1"
-    ? `/tmp/2tech-store-demo-${process.pid}.db`
+    ? DEMO_DB_FILE
     : "./data/store.db";
   const configured = process.env.DATABASE_PATH || defaultPath;
   return path.isAbsolute(configured)
